@@ -1,6 +1,5 @@
 import fs from "node:fs";
 import path from "node:path";
-import ts from "typescript";
 import { expect, it } from "vitest";
 
 const SRC = path.resolve(import.meta.dirname, ".");
@@ -14,34 +13,17 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-function japaneseTexts(file: string) {
-  const source = ts.createSourceFile(
-    file,
-    fs.readFileSync(file, "utf8"),
-    ts.ScriptTarget.Latest,
-    true,
-    file.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
-  );
-  const found: string[] = [];
-  function visit(node: ts.Node) {
-    if (
-      (ts.isStringLiteral(node) ||
-        ts.isNoSubstitutionTemplateLiteral(node) ||
-        ts.isTemplateHead(node) ||
-        ts.isTemplateMiddle(node) ||
-        ts.isTemplateTail(node) ||
-        ts.isJsxText(node)) &&
-      JAPANESE.test(node.text)
-    ) {
-      const { line } = source.getLineAndCharacterOfPosition(node.getStart());
-      found.push(`${path.relative(SRC, file)}:${line + 1} ${node.text}`);
-    }
-    ts.forEachChild(node, visit);
-  }
-  visit(source);
-  return found;
+// The whole text is scanned instead of only the string literals: TypeScript 7 has no JavaScript API to parse with,
+// and the comments are in English as well
+function japaneseLines(file: string) {
+  return fs
+    .readFileSync(file, "utf8")
+    .split("\n")
+    .flatMap((text, index) =>
+      JAPANESE.test(text) ? [`${path.relative(SRC, file)}:${index + 1} ${text.trim()}`] : [],
+    );
 }
 
-it("keeps strings in src, such as error messages, in English", () => {
-  expect(sourceFiles(SRC).flatMap(japaneseTexts)).toEqual([]);
+it("keeps src, error messages included, in English", () => {
+  expect(sourceFiles(SRC).flatMap(japaneseLines)).toEqual([]);
 });
