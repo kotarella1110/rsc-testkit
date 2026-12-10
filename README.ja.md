@@ -9,7 +9,7 @@
   </picture>
 </p>
 
-<p align="center"><strong>Server Components を、ブラウザなしで結合テストする。</strong></p>
+<p align="center"><strong>Server Components を、ブラウザなしでインテグレーションテストする。</strong></p>
 
 rsc-testkit は、React Server Components を部品の単位で React Testing Library でテストする、Vitest 専用のツールキット。Server Component はサーバ側で描き、その結果を jsdom に描くので、Client Component・Server Action・Suspense はそのまま試せる。
 

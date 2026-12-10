@@ -9,7 +9,7 @@
   </picture>
 </p>
 
-<p align="center"><strong>Server Components を、ブラウザなしで結合テストする。</strong></p>
+<p align="center"><strong>Server Components を、ブラウザなしでインテグレーションテストする。</strong></p>
 
 > [!WARNING]
 > experimental。Vite・Vitest・`@vitejs/plugin-rsc` の公開していない作りに頼っている。0.x の間は、マイナーの版で API が変わりうる。
