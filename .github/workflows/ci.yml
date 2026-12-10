@@ -32,6 +32,9 @@ jobs:
             - args: ["--frozen-lockfile"]
       # examples/next type-checks against the PageProps type that next typegen generates
       - run: pnpm --filter @rsc-testkit-examples/next typegen
+      # The examples import the packages through their built entry points, and check-supply-chain inspects dist, so
+      # both need the build first
+      - run: pnpm build
       - run: vp check
       - run: pnpm check-readmes
       - run: pnpm check-supply-chain
@@ -44,7 +47,6 @@ jobs:
           status="$(curl -s -o /dev/null -w '%{http_code}' "${registry%/}/@panda-guard%2ftest-malicious")"
           echo "@panda-guard/test-malicious: HTTP $status"
           test "$status" = "403"
-      - run: pnpm build
       - name: Changeset status
         if: github.event_name == 'pull_request'
         run: pnpm changeset status --since="origin/$BASE_REF"
