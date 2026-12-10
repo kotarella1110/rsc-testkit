@@ -16,6 +16,8 @@ jobs:
     # Forks have no reason to open release pull requests
     if: github.repository == 'kotarella1110/rsc-testkit'
     runs-on: ubuntu-latest
+    outputs:
+      has-changesets: ${{ steps.changesets.outputs.hasChangesets }}
     permissions:
       contents: write # to push the changeset-release/main branch
       pull-requests: write # to open and update the Version Packages pull request
@@ -30,14 +32,41 @@ jobs:
           cache: true
           run-install: |
             - args: ["--frozen-lockfile"]
-      # Only opens or updates the Version Packages pull request. Publishing to npm is not set up yet.
-      # When it is, publish with npm trusted publishing (OIDC, `id-token: write` on that job only) instead of an
-      # npm token, so each release carries provenance; publishConfig already targets registry.npmjs.org with
-      # provenance, since the default registry here is the read-only Takumi Guard proxy
-      - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+      # Only opens or updates the Version Packages pull request. Publishing is the stage job below
+      - id: changesets
+        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
           version-script: pnpm changeset version
           commit-message: "chore: version packages"
           pr-title: "chore: version packages"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Runs once the Version Packages pull request is merged and no changesets are left. Staged versions are not public
+  # until a maintainer approves them on npm with two-factor authentication, so CI never publishes on its own
+  stage:
+    name: Stage on npm
+    needs: version
+    if: needs.version.outputs.has-changesets == 'false'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read # checks out the repository
+      id-token: write # signs the provenance, and later exchanges OIDC for npm trusted publishing
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: flatt-security/setup-takumi-guard-npm@14f07d0cbc739b42a1b7c70a04c2b84cd1318ddd # v1.4.0
+      - uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
+        with:
+          node-version-file: .node-version
+          cache: false
+          run-install: |
+            - args: ["--frozen-lockfile"]
+      - run: pnpm build
+      # Installs read through Takumi Guard, while staging goes to registry.npmjs.org itself. npm stage needs npm 11.15 or
+      # later, so a fixed version runs through npx
+      - run: .github/scripts/stage-packages.sh
+        env:
+          NPM_VERSION: 11.21.3
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_STAGE_TOKEN }}
