@@ -1,0 +1,48 @@
+name: Links
+
+on:
+  push:
+    branches: [main]
+    paths: ["**/*.md", ".github/workflows/links.yml"]
+  pull_request:
+    paths: ["**/*.md", ".github/workflows/links.yml"]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+env:
+  LYCHEE_VERSION: 0.24.2
+  LYCHEE_SHA256: 1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a
+
+jobs:
+  lychee:
+    name: lychee
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # lychee-action downloads the binary without checking it, so the release archive is checked against its SHA-256
+      - name: Install lychee
+        run: |
+          archive="lychee-x86_64-unknown-linux-gnu.tar.gz"
+          curl -fsSLO "https://github.com/lycheeverse/lychee/releases/download/lychee-v${LYCHEE_VERSION}/${archive}"
+          echo "${LYCHEE_SHA256}  ${archive}" | sha256sum --check
+          tar -xzf "$archive" lychee-x86_64-unknown-linux-gnu/lychee
+          sudo install lychee-x86_64-unknown-linux-gnu/lychee /usr/local/bin/lychee
+
+      # Offline: only links inside the repository are checked, with the headings they point to. Absolute links to this
+      # repository (the package READMEs use them for npm) are checked against the checked-out files
+      - name: Check the links of the Markdown files
+        run: |
+          lychee --offline --include-fragments --no-progress \
+            --exclude-path node_modules \
+            --remap "https://github\.com/kotarella1110/rsc-testkit/(?:blob|tree)/main/([^#]*) file://${GITHUB_WORKSPACE}/\$1" \
+            './**/*.md'
