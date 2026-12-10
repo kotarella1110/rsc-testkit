@@ -11,66 +11,44 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  version:
-    name: Version Packages pull request
-    # Forks have no reason to open release pull requests
+  release:
+    name: Version Packages pull request or stage
+    # Forks have no reason to open release pull requests or to stage
     if: github.repository == 'kotarella1110/rsc-testkit'
     runs-on: ubuntu-latest
-    outputs:
-      has-changesets: ${{ steps.changesets.outputs.hasChangesets }}
     permissions:
-      contents: write # to push the changeset-release/main branch
-      pull-requests: write # to open and update the Version Packages pull request
+      contents: write # pushes the changeset-release/main branch, the git tags and the GitHub Releases
+      pull-requests: write # opens and updates the Version Packages pull request
+      id-token: write # exchanges OIDC for npm trusted publishing and signs the provenance
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # changesets/action pushes the branch and the tags through the GitHub API with its own token
           persist-credentials: false
-      - uses: flatt-security/setup-takumi-guard-npm@14f07d0cbc739b42a1b7c70a04c2b84cd1318ddd # v1.4.0
-      - uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
-        with:
-          node-version-file: .node-version
-          cache: true
-          run-install: |
-            - args: ["--frozen-lockfile"]
-      # Only opens or updates the Version Packages pull request. Publishing is the stage job below
-      - id: changesets
-        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
-        with:
-          version-script: pnpm changeset version
-          commit-message: "chore: version packages"
-          pr-title: "chore: version packages"
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-  # Runs once the Version Packages pull request is merged and no changesets are left. Staged versions are not public
-  # until a maintainer approves them on npm with two-factor authentication, so CI never publishes on its own
-  stage:
-    name: Stage on npm
-    needs: version
-    # changesets/action v2 leaves hasChangesets unset when no changesets are left and no publish script is given, so
-    # comparing with 'false' never matched
-    if: needs.version.outputs.has-changesets != 'true'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read # checks out the repository
-      id-token: write # signs the provenance and exchanges OIDC for npm trusted publishing
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          # The script compares the package versions with the commit before the push
+          # The stage script compares the package versions with the commit before the push
           fetch-depth: 0
       - uses: flatt-security/setup-takumi-guard-npm@14f07d0cbc739b42a1b7c70a04c2b84cd1318ddd # v1.4.0
+      # This job stages releases, so it does not restore a cache that other workflows could have written
       - uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
         with:
           node-version-file: .node-version
           cache: false
           run-install: |
             - args: ["--frozen-lockfile"]
-      - run: pnpm build
-      # Installs read through Takumi Guard, while staging goes to registry.npmjs.org itself. npm stage needs npm 11.15 or
-      # later, so a fixed version runs through npx
-      - run: .github/scripts/stage-packages.sh
+      # With changesets, opens or updates the Version Packages pull request. Without them (once that pull request is
+      # merged), runs `pnpm release`, which stages the changed versions on npm and records each one, so the action
+      # creates its git tag and GitHub Release from the CHANGELOG. Staged versions are not public until a maintainer
+      # approves them on npm with two-factor authentication
+      - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        with:
+          version-script: pnpm changeset version
+          publish-script: pnpm release
+          create-github-releases: true
+          push-git-tags: true
+          commit-message: "chore: version packages"
+          pr-title: "chore: version packages"
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Read by the stage script, which the action runs with its own environment
           NPM_VERSION: 11.21.3
           BEFORE_SHA: ${{ github.event.before }}

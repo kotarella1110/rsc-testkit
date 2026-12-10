@@ -11,6 +11,7 @@
     "check-upstream": "node scripts/check-upstream.ts",
     "check-consumer": "node scripts/check-consumer.ts",
     "changeset": "changeset",
+    "release": "pnpm build && .github/scripts/stage-packages.sh",
     "check-supply-chain": "node scripts/check-supply-chain.ts",
     "check-readmes": "node scripts/check-readmes.ts"
   },
