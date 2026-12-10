@@ -59,6 +59,7 @@ await renderServer(<Header />, { request: { url: "/posts", cookies: { session: "
 - The jsdom URL changes only when `url` is passed and is restored after each test. A basePath is added to the jsdom URL only
 - `rerender(ui, { request })` moves to another URL, keeping the state of Client Components. The cookies of the new request replace the ones Set-Cookie of earlier Actions gave
 - Code outside the router that calls `history.pushState` or `history.replaceState` (shallow URL updates) updates `usePathname` and `useSearchParams`, as Next's AppRouter does. Such updates are not navigations and do not render on the server
+- When `router.push` or `router.replace` runs in the same task as such an update (nuqs with `shallow: false`), `usePathname` and `useSearchParams` keep the old URL until `rerender` with the new URL, as Next.js keeps them until the server's render arrives
 - `router.back()` and `router.forward()` are not recorded in `getNextNavigations()`
 
 The `request` option of `renderServer` takes these fields (`routeRequest` fills them):

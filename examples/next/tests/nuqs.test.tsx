@@ -49,9 +49,12 @@ describe("nuqs with the Next.js adapter of nuqs", () => {
     );
     // Navigations are recorded, not performed, so the server output stays until the test renders it again
     expect(screen.getByRole("heading", { name: "Server: hello, page 2" })).toBeInTheDocument();
+    // As in Next.js, useSearchParams waits with the server output instead of following the URL that nuqs pushed
+    expect(screen.getByText("useSearchParams: q=hello&page=2")).toBeInTheDocument();
     const next = request.with({ url: "/search?q=hello&page=3" });
     await view.rerender(<SearchPage {...next.pageProps} />, { request: next });
     expect(screen.getByRole("heading", { name: "Server: hello, page 3" })).toBeInTheDocument();
+    expect(await screen.findByText("useSearchParams: q=hello&page=3")).toBeInTheDocument();
   });
 });
 
