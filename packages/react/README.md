@@ -9,6 +9,8 @@
   </picture>
 </p>
 
+<p align="center"><strong>Integration test Server Components, without a browser.</strong></p>
+
 > [!WARNING]
 > Experimental. It relies on unexported internals of Vite, Vitest and `@vitejs/plugin-rsc`. While 0.x, minor releases may break the API.
 
