@@ -1,0 +1,40 @@
+name: Bug report
+description: Something does not work as the README describes
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction
+      description: A link to a minimal repository, or a test file with the component it renders and your vitest.config.
+    validations:
+      required: true
+  - type: input
+    id: package-version
+    attributes:
+      label: Package and version
+      placeholder: "@rsc-testkit/react 0.1.0"
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions of related packages
+      description: Output of `npx envinfo --npmPackages vite,vitest,@vitejs/plugin-rsc,react,next,vite-plus --binaries`
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: OS and architecture
+      placeholder: macOS 26 (arm64)
+    validations:
+      required: true
