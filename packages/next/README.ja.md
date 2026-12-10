@@ -1,13 +1,13 @@
+# @rsc-testkit/next
+
+[English](https://github.com/kotarella1110/rsc-testkit/blob/main/packages/next/README.md)
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kotarella1110/rsc-testkit/main/docs/assets/logo-dark.svg">
     <img alt="rsc-testkit" src="https://raw.githubusercontent.com/kotarella1110/rsc-testkit/main/docs/assets/logo-light.svg" width="360">
   </picture>
 </p>
-
-# @rsc-testkit/next
-
-[English](https://github.com/kotarella1110/rsc-testkit/blob/main/packages/next/README.md)
 
 > [!WARNING]
 > experimental。Next の公開していない作りに頼るので、対応する Next は `~16.4` だけ。0.x の間はマイナーの版で壊れうる。
