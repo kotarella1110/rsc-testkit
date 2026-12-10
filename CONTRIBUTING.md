@@ -126,7 +126,7 @@ To finish the switch to trusted publishing:
 1. On npmjs.com, add a trusted publisher to each package: repository `kotarella1110/rsc-testkit`, workflow `release.yml`, with only `npm stage publish` allowed
 2. Within two days, stage and approve one release through it. The workflow needs no change: with the trusted publisher in place, npm uses OIDC even while the token is still set
 3. Delete the `NPM_STAGE_TOKEN` secret and revoke the token on npmjs.com. The Stage job then runs with OIDC only
-4. In each package's settings on npmjs.com, set Publishing access to "Require two-factor authentication and disallow tokens"
+4. In each package's settings on npmjs.com, keep Publishing access at "Require two-factor authentication and disallow bypass 2fa tokens". It can be on from the start, since the stage-only token does not bypass 2FA
 
 Git tags and GitHub Releases are not created yet, because CI does not know when a staged version is approved. This is to be decided later.
 
