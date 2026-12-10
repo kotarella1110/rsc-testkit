@@ -81,7 +81,7 @@ To profile renders, run Vitest with `RSC_TESTKIT_PROFILE=<file>`. It writes the 
 
 ### `@rsc-testkit/next`
 
-Tests named `*.cache-components.test.tsx` run with a next.config that turns on `cacheComponents`; the others run with the app in `src/__tests__/app`.
+Tests named `*.cache-components.test.tsx` run with a next.config that turns on `cacheComponents`, and tests named `*.no-lazy-barrel.test.tsx` run with `server.lazyBarrel: false`; the others run with the app in `src/__tests__/app`.
 
 Code relying on unexported internals of Next.js is collected in `src/internals.ts` (server side and main process) and `src/clientInternals.ts` (test side). `src/internals.test.ts` and `src/clientInternals.test.tsx` fail when a Next.js upgrade changes them. `src/publicApi.test.ts` fails when Next.js adds a public API; classify it and update the tables in `docs/next/api-support.md`. `next/cache` is wrapped by listing its exports to record arguments, so `src/internals.test.ts` fails when Next.js adds an export.
 
