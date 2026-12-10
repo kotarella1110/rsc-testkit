@@ -98,7 +98,7 @@ Two workflows run on a schedule as well as by hand (`workflow_dispatch`): Upstre
 
 ## Dependencies
 
-Dependabot opens weekly pull requests for npm packages and GitHub Actions (`.github/dependabot.yml`). It leaves the peer dependency ranges alone, and it does not move `next` or `@vitejs/plugin-rsc` to a new minor or major: widen those ranges by hand after `pnpm check-upstream` passes.
+Dependabot opens weekly pull requests for npm packages and GitHub Actions (`.github/dependabot.yml`), for versions at least seven days old. Malicious versions are usually taken down within days, and an update proposal can wait a week without blocking anyone; `minimumReleaseAge` stays at one day because it applies to every install and resolution, where a longer delay blocked resolving the pinned tools. It leaves the peer dependency ranges alone, and it does not move `next` or `@vitejs/plugin-rsc` to a new minor or major: widen those ranges by hand after `pnpm check-upstream` passes.
 
 ## Changes and releases
 

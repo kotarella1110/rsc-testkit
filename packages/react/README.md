@@ -17,7 +17,7 @@ The Next.js App Router adapter is [`@rsc-testkit/next`](https://github.com/kotar
 npm install --save-dev @rsc-testkit/react @vitejs/plugin-rsc
 ```
 
-Peer dependencies: `vite`, `vitest`, `@vitejs/plugin-rsc`, `react`, `react-dom` and `@testing-library/react`. Node.js `^22.12.0 || ^24.0.0 || >=26.0.0`. It is a Vitest plugin and does not work with other test runners such as Jest.
+Peer dependencies: `vite`, `vitest`, `@vitejs/plugin-rsc`, `react`, `react-dom` and `@testing-library/react`. Node.js `^24.0.0 || >=26.0.0`. It is a Vitest plugin and does not work with other test runners such as Jest.
 
 ## Setup
 

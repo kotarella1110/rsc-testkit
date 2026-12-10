@@ -14,7 +14,7 @@ export default defineConfig({
   unbundle: true,
   format: ["esm"],
   platform: "node",
-  target: "node22.12",
+  target: "node24",
   tsconfig: "tsconfig.build.json",
   dts: true,
   sourcemap: false,

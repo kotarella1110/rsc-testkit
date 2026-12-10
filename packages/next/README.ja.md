@@ -15,7 +15,7 @@
 npm install --save-dev @rsc-testkit/react @rsc-testkit/next @vitejs/plugin-rsc
 ```
 
-peer の依存は `@rsc-testkit/react`・`next`（`~16.4.0`）・`react`・`vitest`。Node.js は `^22.15.0 || ^24.0.0 || >=26.0.0`。Vitest でだけ使える。
+peer の依存は `@rsc-testkit/react`・`next`（`~16.4.0`）・`react`・`vitest`。Node.js は `^24.0.0 || >=26.0.0`。Vitest でだけ使える。
 
 ## 設定
 
