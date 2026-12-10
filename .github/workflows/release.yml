@@ -1,0 +1,43 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: Version Packages pull request
+    # Forks have no reason to open release pull requests
+    if: github.repository == 'kotarella1110/rsc-testkit'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # to push the changeset-release/main branch
+      pull-requests: write # to open and update the Version Packages pull request
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: flatt-security/setup-takumi-guard-npm@14f07d0cbc739b42a1b7c70a04c2b84cd1318ddd # v1.4.0
+      - uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
+        with:
+          node-version-file: .node-version
+          cache: true
+          run-install: |
+            - args: ["--frozen-lockfile"]
+      # Only opens or updates the Version Packages pull request. Publishing to npm is not set up yet.
+      # When it is, publish with npm trusted publishing (OIDC, `id-token: write` on that job only) instead of an
+      # npm token, so each release carries provenance; publishConfig already targets registry.npmjs.org with
+      # provenance, since the default registry here is the read-only Takumi Guard proxy
+      - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        with:
+          version-script: pnpm changeset version
+          commit-message: "chore: version packages"
+          pr-title: "chore: version packages"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
