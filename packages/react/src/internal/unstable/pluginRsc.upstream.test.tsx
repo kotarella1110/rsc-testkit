@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { renderServer, screen } from "@rsc-testkit/react";
 import { createRscServer } from "../main/rscServer.ts";
 import { clientReferenceToSpecifier, STATEFUL_TRANSFORM_MARKERS } from "./pluginRsc.ts";
+import { serverReferenceKey } from "./pluginRscManager.ts";
 import { idToUrl } from "./viteIds.ts";
 import {
   createApp,
@@ -86,7 +87,7 @@ describe(`[@vitejs/plugin-rsc ${v}] transforms that write plugin state → unsta
   });
 });
 
-describe(`[@vitejs/plugin-rsc ${v}] Server Action reference keys outside the root → main/rscModules.ts`, () => {
+describe(`[@vitejs/plugin-rsc ${v}] Server Action reference keys from the plugin manager → unstable/pluginRscManager.ts (serverReferenceKey)`, () => {
   it("gives the test side the key plugin-rsc registers for a file served through /@fs", async () => {
     const target = app({});
     const outside = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rsc-testkit-outside-")));
@@ -99,11 +100,24 @@ describe(`[@vitejs/plugin-rsc ${v}] Server Action reference keys outside the roo
     expect(url.startsWith("/@fs/")).toBe(true);
     await modules.environment.transformRequest(url);
 
-    const references = getPluginApi(modules.environment.getTopLevelConfig())!.manager
-      .serverReferences;
+    const config = modules.environment.getTopLevelConfig();
+    const references = getPluginApi(config)!.manager.serverReferences;
     const registered = [...references.metaMap.values()].find((meta) => meta.importId === file);
     expect(registered).toBeDefined();
+    expect(serverReferenceKey(config, file)).toBe(registered!.referenceKey);
     expect(modules.serverReferenceKey(file)).toBe(registered!.referenceKey);
+  });
+
+  it("names the file to review when the plugin manager no longer resolves Server Action references", async () => {
+    const target = app({});
+    const server = await createRscServer(serverBase(target.root), {});
+    cleanups.push(() => server.close());
+    const manager = getPluginApi(server.config)!.manager as { serverReferences?: unknown };
+    manager.serverReferences = undefined;
+
+    expect(() => serverReferenceKey(server.config, target.file("action.ts"))).toThrow(
+      `no longer matches the Server Action reference keys (manager.serverReferences.resolve). Review src/internal/unstable/pluginRscManager.ts.`,
+    );
   });
 });
 
