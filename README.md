@@ -1,13 +1,13 @@
+# React Server Components Test Kit
+
+[Japanese](./README.ja.md)
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/logo-dark.svg">
     <img alt="rsc-testkit" src="./docs/assets/logo-light.svg" width="360">
   </picture>
 </p>
-
-# React Server Components Test Kit
-
-[Japanese](./README.ja.md)
 
 rsc-testkit is a toolkit for Vitest that tests React Server Components one component at a time with React Testing Library. Server Components render on the server side, and the result is rendered into jsdom, so Client Components, Server Actions and Suspense work as usual. It works with Vitest only.
 

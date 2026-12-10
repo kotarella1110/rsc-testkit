@@ -1,13 +1,13 @@
+# @rsc-testkit/react
+
+[English](https://github.com/kotarella1110/rsc-testkit/blob/main/packages/react/README.md)
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kotarella1110/rsc-testkit/main/docs/assets/logo-dark.svg">
     <img alt="rsc-testkit" src="https://raw.githubusercontent.com/kotarella1110/rsc-testkit/main/docs/assets/logo-light.svg" width="360">
   </picture>
 </p>
-
-# @rsc-testkit/react
-
-[English](https://github.com/kotarella1110/rsc-testkit/blob/main/packages/react/README.md)
 
 > [!WARNING]
 > experimental。Vite・Vitest・`@vitejs/plugin-rsc` の公開していない作りに頼っている。0.x の間は、マイナーの版で API が変わりうる。

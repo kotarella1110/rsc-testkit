@@ -1,13 +1,13 @@
+# @rsc-testkit/next
+
+[Japanese](https://github.com/kotarella1110/rsc-testkit/blob/main/packages/next/README.ja.md)
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kotarella1110/rsc-testkit/main/docs/assets/logo-dark.svg">
     <img alt="rsc-testkit" src="https://raw.githubusercontent.com/kotarella1110/rsc-testkit/main/docs/assets/logo-light.svg" width="360">
   </picture>
 </p>
-
-# @rsc-testkit/next
-
-[Japanese](https://github.com/kotarella1110/rsc-testkit/blob/main/packages/next/README.ja.md)
 
 > [!WARNING]
 > Experimental. Supports Next.js `~16.4` only, because it relies on unexported internals of Next.js. While 0.x, minor releases may break.
