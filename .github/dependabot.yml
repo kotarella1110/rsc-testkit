@@ -61,11 +61,9 @@ updates:
       day: monday
     # Malicious versions are usually taken down within days, and an update proposal can wait a week without blocking
     # anyone. minimumReleaseAge in pnpm-workspace.yaml stays at 1 day because it applies to every resolution
+    # github-actions accepts only default-days; the semver-*-days keys are npm-only
     cooldown:
       default-days: 7
-      semver-major-days: 7
-      semver-minor-days: 7
-      semver-patch-days: 7
     open-pull-requests-limit: 3
     commit-message:
       prefix: ci
