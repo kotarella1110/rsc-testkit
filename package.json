@@ -1,0 +1,31 @@
+{
+  "name": "rsc-testkit-monorepo",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare": "vp config && pnpm --filter @rsc-testkit-examples/next typegen",
+    "build": "vp run -r build",
+    "test": "vp run -r test",
+    "check": "vp check",
+    "check-upstream": "node scripts/check-upstream.ts",
+    "check-consumer": "node scripts/check-consumer.ts",
+    "changeset": "changeset",
+    "check-supply-chain": "node scripts/check-supply-chain.ts",
+    "check-readmes": "node scripts/check-readmes.ts"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/core": "catalog:",
+    "@changesets/changelog-github": "catalog:",
+    "@changesets/cli": "catalog:",
+    "@types/node": "catalog:",
+    "publint": "catalog:",
+    "tsdown": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "engines": {
+    "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
+  },
+  "packageManager": "pnpm@11.1.2"
+}

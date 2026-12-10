@@ -1,0 +1,46 @@
+packages:
+  - packages/*
+  - examples/*
+
+# Supply chain settings (pnpm 11). A version must be a day old before it is installed, the same as the Dependabot
+# cooldown. Set explicitly so it is strict: without a mature version in range the install fails instead of
+# falling back to a newer one. Longer delays kept fresh pins such as vite-plus from resolving at all
+minimumReleaseAge: 1440
+minimumReleaseAgeStrict: true
+# Fail when a release has weaker trust evidence (provenance, trusted publishing) than earlier ones
+trustPolicy: no-downgrade
+# Transitive dependencies may only come from the registry, not from git or tarball URLs
+blockExoticSubdeps: true
+# No dependency needs an install script; any that appears fails the install until it is reviewed
+strictDepBuilds: true
+allowBuilds: {}
+engineStrict: true
+
+catalog:
+  "@arethetypeswrong/core": ^0.18.5
+  "@changesets/changelog-github": ^2.0.1
+  "@changesets/cli": ^3.1.0
+  "@testing-library/dom": ^10.4.1
+  "@testing-library/jest-dom": ^8.0.0
+  "@testing-library/react": ^16.3.3
+  "@testing-library/user-event": ^14.6.14
+  "@types/node": ^26.6.11
+  "@types/react": ^19.3.3
+  "@types/react-dom": ^19.3.0
+  "@vitejs/plugin-react": ^5.2.0
+  "@vitejs/plugin-rsc": ~0.5.36
+  jsdom: ^31.0.1
+  msw: ^3.0.9
+  next: ~16.4.6
+  nuqs: ^2.10.3
+  publint: ^0.3.25
+  react: ^19.3.1
+  react-dom: ^19.3.1
+  react-intersection-observer: ^11.0.1
+  rsc-html-stream: ^0.0.8
+  server-only: ^0.0.1
+  tsdown: ^0.23.9
+  typescript: ^6.0.3
+  vite: ^8.3.5
+  vite-plus: 1.10.0
+  vitest: ^5.1.2

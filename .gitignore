@@ -1,0 +1,10 @@
+node_modules
+dist
+.vitest
+*.tsbuildinfo
+*.tgz
+coverage
+.DS_Store
+packages/react/src/node_modules
+.next
+next-env.d.ts
