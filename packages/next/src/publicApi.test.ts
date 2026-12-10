@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
 import { expect, test } from "vitest";
 
-// Every public Next.js API the adapter either supports or declares out of scope. A new API fails this test until it is classified and the README is updated
+// Every public Next.js API the adapter either supports or declares out of scope. A new API fails this test until it is classified and the tables of docs/next/api-support.md are updated
 const require = createRequire(import.meta.url);
 
 const PUBLIC_APIS: Record<string, string[]> = {

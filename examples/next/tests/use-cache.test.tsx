@@ -1,6 +1,6 @@
 // "use cache" runs as Next.js runs it in Draft Mode: every call executes and nothing is stored. Passing these tests
 // does not show that results are cached or that revalidateTag / updateTag refresh them; see
-// use-cache-is-not-stored.test.tsx and the "use cache" section of the @rsc-testkit/next README.
+// use-cache-is-not-stored.test.tsx and docs/next/use-cache.md.
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { renderServer, screen } from "@rsc-testkit/react";
