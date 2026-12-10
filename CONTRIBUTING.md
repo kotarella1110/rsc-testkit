@@ -1,0 +1,136 @@
+# Contributing
+
+Thanks for your interest in improving rsc-testkit. Bug reports, ideas and pull requests are all welcome.
+
+By participating you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md). Report security issues privately as described in [SECURITY.md](SECURITY.md), not in public issues.
+
+## Before you start
+
+- For anything larger than a small fix, open an issue first so we can agree on the approach.
+- The packages rely on unexported internals of Vite, Vitest, `@vitejs/plugin-rsc` and Next.js (see `src/internal/unstable` and `packages/next/src/internals.ts`). When an upgrade breaks them, the upstream tests name the file to review; include their output in the issue.
+
+## Setup
+
+Use the Node.js version in `.node-version` (26) and the pnpm version in `packageManager` of `package.json`. Installs go through Takumi Guard (see [Registry](#registry)).
+
+```sh
+pnpm install                   # also installs the pre-commit hook (vp staged)
+pnpm build                     # builds every package with tsdown
+pnpm test                      # vitest run in every package and example
+vp check                       # format, lint and type check
+pnpm check-readmes             # compares each README.md with its README.ja.md
+pnpm check-supply-chain        # checks the lockfile and the package manifests (see Registry)
+pnpm check-consumer            # installs the packed tarballs into a temporary project and runs the public tests
+pnpm check-upstream --latest   # runs the tests against the latest vite, vitest and @vitejs/plugin-rsc
+pnpm check-upstream --min      # runs the tests against the lowest supported versions
+pnpm changeset                 # describes a change for the next release
+```
+
+`pnpm check-consumer` and `pnpm check-upstream` take `--help`. The examples and `check-consumer` use the built packages, so run `pnpm build` before testing them.
+
+The repository uses [Vite+](https://viteplus.dev) (`vp`) for formatting, linting and type checking. Tests run with plain Vitest so that they use the same `vite` and `vitest` the packages declare as peers, and the packages build with tsdown. Do not import `vite-plus` from the source of the packages, and do not run `vp migrate` or `vp create` in this repository.
+
+## Registry
+
+Installs go through [Takumi Guard](https://github.com/flatt-security/setup-takumi-guard-npm) (`https://npm.flatt.tech`), a read-only npm proxy by GMO Flatt Security that blocks known-malicious packages. The committed `.npmrc` sets it as the registry for `pnpm install` on your machine, and CI sets it up with `flatt-security/setup-takumi-guard-npm` before installing. It needs no account.
+
+- Keep only the `registry` line in `.npmrc`; put tokens in your user-level configuration
+- Takumi Guard answers with tarball URLs on registry.npmjs.org, and pnpm records a few of them in the lockfile when it resolves them (client-only, for one). `pnpm check-supply-chain` reports them; run `pnpm check-supply-chain --fix` after adding a dependency to drop them, so the tarball is fetched through the registry again
+- If `npm.flatt.tech` is down, install with `pnpm install --registry https://registry.npmjs.org/` and do not commit lockfile changes made that way. The lockfile must not record tarball URLs, so every tarball is fetched through the registry that is configured
+- To check that a machine goes through it: `pnpm config get registry` prints `https://npm.flatt.tech/`, and `pnpm add @panda-guard/test-malicious` fails with a 403 in an empty directory that has the same `.npmrc`
+
+## Security checks
+
+CI scans the history for secrets with [gitleaks](https://github.com/gitleaks/gitleaks) (`secrets.yml`), audits the lockfile with `pnpm audit` (`audit.yml`), reviews new dependencies in pull requests (`dependency-review.yml`), runs CodeQL for the code and the workflows (`codeql.yml`) and OpenSSF Scorecard (`scorecard.yml`), and lints the workflows with actionlint and zizmor (`workflows.yml`). `pnpm check-supply-chain` checks that the lockfile fetches every package through the registry with an integrity hash and that no workspace package has install scripts. To scan for secrets locally, run `gitleaks git --redact .`.
+
+## Supply chain settings
+
+`pnpm-workspace.yaml` sets the pnpm 11 supply chain settings: a version must be one day old (`minimumReleaseAge`, strict), its trust evidence must not drop below earlier releases (`trustPolicy: no-downgrade`), transitive dependencies come only from the registry (`blockExoticSubdeps`), no dependency may run install scripts (`strictDepBuilds` with an empty `allowBuilds`), and engines are enforced (`engineStrict`). When `pnpm add` reports `ERR_PNPM_NO_MATURE_MATCHING_VERSION`, wait a day rather than excluding the package.
+
+## Layout
+
+- `packages/react` (`@rsc-testkit/react`) and `packages/next` (`@rsc-testkit/next`): the packages. Tests sit next to the source files
+- `examples/*`: apps whose tests show what the packages can and cannot do. Add a test file there when you add or change a user-facing behavior
+- `scripts/`: the checks above, written in TypeScript and run by Node with type stripping
+
+### `@rsc-testkit/react`
+
+`src/internal` is split by the process the code runs in.
+
+| Directory  | Runs in                                                                                             |
+| ---------- | --------------------------------------------------------------------------------------------------- |
+| `main`     | Vitest's main process (the config plugin, the rsc-side Vite server, the socket relay)               |
+| `worker`   | Test workers (the runner, mocks, `renderServer`)                                                    |
+| `rsc`      | The rsc environment inside the worker (entry points for rendering and Server Actions)               |
+| `shared`   | Constants, types and the request shapes between workers and the relay                               |
+| `unstable` | Code relying on unexported internals of Vite, Vitest and plugin-rsc. Review it when upgrading those |
+
+Tests sit next to the file they check (`relay.ts` and `relay.test.ts`). The file name decides the Vitest project:
+
+| File name                  | Project        | Runs                                                                             |
+| -------------------------- | -------------- | -------------------------------------------------------------------------------- |
+| `*.test.tsx`               | `default`      | `renderServer` in jsdom with a test adapter                                      |
+| `*.isolation.test.tsx`     | `isolate-test` | The same with `server: { isolation: "test" }`                                    |
+| `*.node-modules.test.tsx`  | `node-modules` | Fixture packages from `src/__tests__/packages` installed into `src/node_modules` |
+| `*.test.ts`                | `internal`     | Units of the main process and the worker in Node                                 |
+| `*.upstream.test.{ts,tsx}` | `upstream`     | The upstream conventions that `src/internal/unstable` relies on                  |
+
+Fixtures used by one test live in `__fixtures__/` next to it. Helpers, fixtures and project configs shared by several tests live in `src/__tests__/`. Neither is part of the build (`tsconfig.build.json` excludes them and no entry imports them).
+
+To profile renders, run Vitest with `RSC_TESTKIT_PROFILE=<file>`. It writes the timing of each `renderServer` phase (prepare, loading on the rsc side, Flight, waiting for Client Components, RTL) as JSON Lines. It is not a public API.
+
+### `@rsc-testkit/next`
+
+Tests named `*.cache-components.test.tsx` run with a next.config that turns on `cacheComponents`; the others run with the app in `src/__tests__/app`.
+
+Code relying on unexported internals of Next.js is collected in `src/internals.ts` (server side and main process) and `src/clientInternals.ts` (test side). `src/internals.test.ts` and `src/clientInternals.test.tsx` fail when a Next.js upgrade changes them. `src/publicApi.test.ts` fails when Next.js adds a public API; classify it and update the tables in `docs/next/api-support.md`. `next/cache` is wrapped by listing its exports to record arguments, so `src/internals.test.ts` fails when Next.js adds an export.
+
+When you rely on another internal of Vite, Vitest, plugin-rsc or Next.js, put it in `src/internal/unstable` or the internals files and add a test that fails when it changes.
+
+## Scheduled runs
+
+Two workflows run on a schedule as well as by hand (`workflow_dispatch`): Upstream (`upstream.yml`, the tests against new versions of vite, vitest, `@vitejs/plugin-rsc` and Vite+) and Audit (`audit.yml`, `pnpm audit`, also run on pushes to `main` that change the lockfile).
+
+- When one of these runs fails, outside pull requests, a job opens an issue labeled `upstream-failure` or `audit-failure` (the label is created if missing), with the run URL, the failed jobs (the `check-upstream` options of the matrix) and the time. While that issue is open, later failures add a comment instead of another issue
+- When a later run passes, the issue gets a comment with that run and is closed
+- Pull request runs of Audit do not touch issues; the check on the pull request reports them
+- GitHub turns off scheduled workflows in a public repository after 60 days without activity in it. Turn them on again from the Actions tab (select the workflow, then "Enable workflow"), or with `gh workflow enable upstream.yml` and `gh workflow enable audit.yml`, then start a run with "Run workflow" to check them
+
+## Dependencies
+
+Dependabot opens weekly pull requests for npm packages and GitHub Actions (`.github/dependabot.yml`). It leaves the peer dependency ranges alone, and it does not move `next` or `@vitejs/plugin-rsc` to a new minor or major: widen those ranges by hand after `pnpm check-upstream` passes.
+
+## Changes and releases
+
+Releases and the `CHANGELOG.md` of each package are generated by [Changesets](https://github.com/changesets/changesets). If your pull request changes behavior that users can notice, add a changeset:
+
+```sh
+pnpm changeset
+```
+
+While the versions are `0.x`, use `minor` for breaking changes and `patch` for the rest. Refactors, tests, docs and CI changes do not need one. Do not edit version numbers or changelogs by hand; the Version Packages pull request does that.
+
+## Pull requests
+
+- Keep each pull request focused on one change.
+- Use [Conventional Commits](https://www.conventionalcommits.org) for commit messages and pull request titles, for example `fix: keep the request context in Server Actions`.
+- Make sure CI passes.
+
+Use English for code, comments, test names, commit messages and error messages. Comments explain why the code takes its approach, not what it does.
+
+## READMEs
+
+The root and each package have an English `README.md` and a Japanese `README.ja.md`. When you change one, change the other in the same commit. Code blocks are the same in both, comments and labels included. `pnpm check-readmes`, run in CI, fails when a pair differs in the number and levels of headings, in the code blocks or in the number of tables, and names the lines.
+
+Package READMEs are shown on npm, where relative links break: link with absolute URLs (`https://github.com/kotarella1110/rsc-testkit/...`). Keep developer information here rather than in the READMEs.
+
+The package READMEs stay short (install, setup, an example, the main usage and the limitations) and link to `docs/`, which holds the details in English only and is read on GitHub. Links inside `docs/` are relative. CI checks every link in the Markdown files of the repository with lychee, including the headings they point to.
+
+## Repository settings (for maintainers)
+
+Workflows in `.github/workflows` assume these settings on GitHub. They are not stored in the repository:
+
+- **Rulesets for `main`**: require pull requests, the CI, Secrets, CodeQL and Dependency review checks, linear history and signed commits; block force pushes and deletion
+- **Actions**: allow only actions pinned to a full commit SHA ("Require actions to be pinned to a full-length commit SHA"), set the default `GITHUB_TOKEN` permission to read-only, and allow GitHub Actions to create pull requests (for the Version Packages pull request)
+- **Code security**: Dependabot alerts and security updates, Dependabot version updates (`.github/dependabot.yml`), secret scanning with push protection, code scanning (CodeQL, Scorecard uploads), and private vulnerability reporting
+- **npm**: when publishing starts, configure trusted publishing for both packages from `release.yml` and require two-factor authentication for publishing
