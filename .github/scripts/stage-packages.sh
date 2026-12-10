@@ -2,8 +2,10 @@
 # Stages every public workspace package whose version this push changed and that is not published on npm yet.
 # npm authenticates through the trusted publisher with OIDC; no token is used, so a misconfigured trusted publisher
 # fails the stage instead of falling back to a token.
-# Environment: NPM_VERSION, RUNNER_TEMP, GITHUB_STEP_SUMMARY, BEFORE_SHA (the commit before the push), and DRY_RUN=true
-# to only report
+# Run by changesets/action as its publish script. For each staged package it records a git-tag event in CHANGESETS_OUTPUT,
+# from which the action creates the git tag and the GitHub Release.
+# Environment: NPM_VERSION, RUNNER_TEMP, GITHUB_STEP_SUMMARY, BEFORE_SHA (the commit before the push), CHANGESETS_OUTPUT
+# (set by changesets/action), and DRY_RUN=true to only report
 set -euo pipefail
 
 registry="https://registry.npmjs.org/"
@@ -48,6 +50,24 @@ previous_version() {
   '
 }
 
+# changesets/action warns when the file is missing, which would happen on every push that stages nothing
+if [[ -n "${CHANGESETS_OUTPUT:-}" ]]; then
+  touch "$CHANGESETS_OUTPUT"
+fi
+
+# The same event the Changesets CLI writes after publishing, so changesets/action tags the version it staged
+record_tag() {
+  echo "New tag: $1@$2"
+  if [[ -n "${CHANGESETS_OUTPUT:-}" ]]; then
+    # The template literal is JavaScript, not shell
+    # shellcheck disable=SC2016
+    node -e '
+      const [name, version] = process.argv.slice(1);
+      console.log(JSON.stringify({ type: "git-tag", tag: `${name}@${version}`, packageName: name }));
+    ' "$1" "$2" >> "$CHANGESETS_OUTPUT"
+  fi
+}
+
 staged_any=false
 {
   echo "## Staged packages"
@@ -87,9 +107,11 @@ for manifest in packages/*/package.json; do
   ')"
   if [[ "${DRY_RUN:-false}" == "true" ]]; then
     npm_cli stage publish "$tarball" --access public --registry "$registry" --dry-run
+    record_tag "$name" "$version"
     continue
   fi
   npm_cli stage publish "$tarball" --access public --provenance --registry "$registry"
+  record_tag "$name" "$version"
   echo "- \`$name@$version\`: staged" >> "$GITHUB_STEP_SUMMARY"
   staged_any=true
 done
@@ -99,7 +121,8 @@ if [[ "$staged_any" == "true" ]]; then
 
 ### Approve
 
-The staged versions are not public until a maintainer approves them with two-factor authentication:
+The staged versions are not public until a maintainer approves them with two-factor authentication. Their git tags and
+GitHub Releases are created already; delete them if a version is rejected instead:
 
 ```sh
 npm stage list @rsc-testkit/react
