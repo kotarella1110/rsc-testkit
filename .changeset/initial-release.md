@@ -3,4 +3,4 @@
 "@rsc-testkit/next": minor
 ---
 
-Initial release.
+Initial experimental release. While 0.x, minor releases may break the API.
