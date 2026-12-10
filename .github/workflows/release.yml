@@ -47,7 +47,9 @@ jobs:
   stage:
     name: Stage on npm
     needs: version
-    if: needs.version.outputs.has-changesets == 'false'
+    # changesets/action v2 leaves hasChangesets unset when no changesets are left and no publish script is given, so
+    # comparing with 'false' never matched
+    if: needs.version.outputs.has-changesets != 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read # checks out the repository
