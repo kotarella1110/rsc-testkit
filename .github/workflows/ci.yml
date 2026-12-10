@@ -79,7 +79,7 @@ jobs:
   test-windows:
     name: Test (windows-latest, Node 26, allowed to fail)
     runs-on: windows-latest
-    # Windows is not tested yet (README), so failures do not block
+    # Windows is not tested yet, so failures do not block
     continue-on-error: true
     permissions:
       contents: read
