@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/logo-dark.svg">
+    <img alt="rsc-testkit" src="./docs/assets/logo-light.svg" width="360">
+  </picture>
+</p>
+
 # React Server Components Test Kit
 
 [Japanese](./README.ja.md)
