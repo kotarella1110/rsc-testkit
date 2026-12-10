@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Stages every public workspace package whose version this push changed and that is not published on npm yet.
-# Environment: NPM_VERSION, RUNNER_TEMP, GITHUB_STEP_SUMMARY, BEFORE_SHA (the commit before the push), NODE_AUTH_TOKEN
-# (optional; without it npm authenticates through the trusted publisher with OIDC), and DRY_RUN=true to only report
+# npm authenticates through the trusted publisher with OIDC; no token is used, so a misconfigured trusted publisher
+# fails the stage instead of falling back to a token.
+# Environment: NPM_VERSION, RUNNER_TEMP, GITHUB_STEP_SUMMARY, BEFORE_SHA (the commit before the push), and DRY_RUN=true
+# to only report
 set -euo pipefail
 
 registry="https://registry.npmjs.org/"
@@ -9,30 +11,17 @@ destination="$RUNNER_TEMP/stage"
 mkdir -p "$destination"
 
 # setup-takumi-guard-npm points NPM_CONFIG_USERCONFIG at a file whose registry is the read-only proxy for installs.
-# Staging uses a user config of its own, empty under OIDC, and every command passes --registry. npm reads environment
-# keys case-insensitively, so both spellings are set
+# Staging uses an empty user config of its own, and every command passes --registry. npm reads environment keys
+# case-insensitively, so both spellings are set
 userconfig="$RUNNER_TEMP/stage.npmrc"
-if [[ -n "${NODE_AUTH_TOKEN:-}" ]]; then
-  # npm reads the token from the environment, so it is not written to disk
-  # shellcheck disable=SC2016
-  printf '//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}\n' > "$userconfig"
-else
-  : > "$userconfig"
-fi
+: > "$userconfig"
 export NPM_CONFIG_USERCONFIG="$userconfig"
 export npm_config_userconfig="$userconfig"
+unset NODE_AUTH_TOKEN
 
 npm_cli() {
   npx --yes "npm@${NPM_VERSION}" "$@"
 }
-
-# A token is checked up front for a clear message. Under OIDC, npm exchanges the token inside stage publish, and
-# whoami cannot use it
-if [[ -n "${NODE_AUTH_TOKEN:-}" && "${DRY_RUN:-false}" != "true" ]] &&
-  ! npm_cli whoami --registry "$registry" > /dev/null; then
-  echo "npm did not accept NODE_AUTH_TOKEN for $registry. Check the NPM_STAGE_TOKEN secret." >&2
-  exit 1
-fi
 
 # Prints "yes" or "no". A failure other than "not found" stops the script instead of being read as "no"
 published() {

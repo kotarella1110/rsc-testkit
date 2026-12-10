@@ -74,6 +74,3 @@ jobs:
         env:
           NPM_VERSION: 11.21.3
           BEFORE_SHA: ${{ github.event.before }}
-          # npm tries the trusted publisher (OIDC) first and falls back to this token when the exchange fails. Once
-          # NPM_STAGE_TOKEN is deleted, this is empty and only OIDC is used
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_STAGE_TOKEN }}

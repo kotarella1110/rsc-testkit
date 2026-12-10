@@ -119,14 +119,9 @@ Releases use npm's [staged publishing](https://docs.npmjs.com/cli/commands/npm-s
 3. Approve each staged version: `npm stage list @rsc-testkit/react`, then `npm stage approve <stage-id>`, or under Staged Packages on npmjs.com
 4. After approving, check that the version shows its provenance on npmjs.com (or with `npm audit signatures` in a project that installs it)
 
-The Stage job authenticates with npm's trusted publishing (OIDC; the job has `id-token: write`). npm tries it first and falls back to `NPM_STAGE_TOKEN`, a granular access token limited to staging ("Read and write (stage only)", no 2FA bypass, scope `@rsc-testkit`), while that secret exists. The first release was staged with the token; staging a package that did not exist yet created it, and npm keeps a placeholder `0.0.0-stage` version for it.
+The Stage job authenticates only with npm's trusted publishing (OIDC; the job has `id-token: write`). No token is used, so a misconfigured trusted publisher fails the stage instead of being hidden by a fallback. Each package on npmjs.com has a trusted publisher for repository `kotarella1110/rsc-testkit` and workflow `release.yml` that allows only `npm stage publish`, and its Publishing access is "Require two-factor authentication and disallow bypass 2fa tokens". A newly created trusted publisher must stage and get approved once within two days, or npm disables it; delete and recreate it then.
 
-To finish the switch to trusted publishing:
-
-1. On npmjs.com, add a trusted publisher to each package: repository `kotarella1110/rsc-testkit`, workflow `release.yml`, with only `npm stage publish` allowed
-2. Within two days, stage and approve one release through it. The workflow needs no change: with the trusted publisher in place, npm uses OIDC even while the token is still set
-3. Delete the `NPM_STAGE_TOKEN` secret and revoke the token on npmjs.com. The Stage job then runs with OIDC only
-4. In each package's settings on npmjs.com, keep Publishing access at "Require two-factor authentication and disallow bypass 2fa tokens". It can be on from the start, since the stage-only token does not bypass 2FA
+The first release (0.1.0) was staged with a stage-only granular access token, since a trusted publisher can only be added to a package that exists. Staging the new packages created them, and npm keeps a placeholder `0.0.0-stage` version for each.
 
 Git tags and GitHub Releases are not created yet, because CI does not know when a staged version is approved. This is to be decided later.
 
@@ -153,4 +148,4 @@ Workflows in `.github/workflows` assume these settings on GitHub. They are not s
 - **Rulesets for `main`**: require pull requests, the CI, Secrets, CodeQL and Dependency review checks, linear history and signed commits; block force pushes and deletion
 - **Actions**: allow only actions pinned to a full commit SHA ("Require actions to be pinned to a full-length commit SHA"), set the default `GITHUB_TOKEN` permission to read-only, and allow GitHub Actions to create pull requests (for the Version Packages pull request)
 - **Code security**: Dependabot alerts and security updates, Dependabot version updates (`.github/dependabot.yml`), secret scanning with push protection, code scanning (CodeQL, Scorecard uploads), and private vulnerability reporting
-- **npm**: the `NPM_STAGE_TOKEN` secret until trusted publishing is set up, then trusted publishers and the publishing access described in [Releasing](#releasing)
+- **npm**: the trusted publishers and the publishing access described in [Releasing](#releasing). No npm token is stored in GitHub
