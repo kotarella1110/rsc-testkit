@@ -1,6 +1,7 @@
 import { decodeReply, loadServerAction, renderToReadableStream } from "@vitejs/plugin-rsc/rsc";
 import { createElement, type ComponentType } from "react";
 import { digestOf } from "../shared/digest.ts";
+import { runOnServer } from "../shared/serverScope.ts";
 import { requestContextStorage } from "./context.ts";
 import type { ActionResult, RenderAfterAction, RscCall, ServerHooks } from "../shared/types.ts";
 
@@ -34,7 +35,7 @@ function withRequest<T>(
     (next, wrap) => () => wrap(request, next, call),
     async () => run(),
   );
-  return requestContextStorage.run(request, wrapped);
+  return runOnServer(() => requestContextStorage.run(request, wrapped));
 }
 
 export function renderFlight(render: RenderRequest, hooks: ServerHooks) {

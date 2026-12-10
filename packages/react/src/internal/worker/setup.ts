@@ -2,9 +2,12 @@
 import "../unstable/pluginRscGlobals.ts";
 import { afterAll, afterEach, beforeAll } from "vitest";
 import { cleanup } from "@testing-library/react";
+import { installServerGlobals } from "../unstable/serverGlobals.ts";
 import { abandonPendingRenders } from "./renderServer.tsx";
 import { getProvided, state } from "./state.ts";
 import { endFile, endUnit, preloadServerModules } from "./unit.ts";
+
+await installServerGlobals();
 
 // RTL registers its afterEach only on first import, so with isolate: false later files would not be cleaned up
 afterEach(() => {

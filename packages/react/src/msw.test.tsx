@@ -2,9 +2,11 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { renderServer, screen } from "@rsc-testkit/react";
+import { renderServer, screen, waitFor } from "@rsc-testkit/react";
 import { PROFILE_URL } from "./__fixtures__/profileApi.ts";
 import { ProfilePage } from "./__fixtures__/ProfilePage.tsx" with { env: "react-server" };
+import { UPLOAD_URL } from "./__tests__/fixtures/uploadApi.ts";
+import { UploadPage } from "./__tests__/fixtures/UploadPage.tsx" with { env: "react-server" };
 
 const handlers = [http.get(PROFILE_URL, () => HttpResponse.json({ name: "Ada Lovelace" }))];
 const server = setupServer(...handlers);
@@ -56,5 +58,26 @@ describe("MSW started on the test side", () => {
     });
     await renderServer(<ProfilePage />, { request: { session: "abc" } });
     expect(authorization).toEqual(["Bearer abc"]);
+  });
+});
+
+describe("files sent from Server Actions", () => {
+  it("sends a File appended to a FormData to the API intact", async () => {
+    server.use(
+      http.post(UPLOAD_URL, async ({ request }) => {
+        const file = (await request.formData()).get("file");
+        // The handler runs on the test side, where File is jsdom's and the parsed body holds Node's
+        return HttpResponse.text(
+          typeof file === "object" && file
+            ? `${file.name} (${file.type}): ${await file.text()}`
+            : `not a file: ${String(file)}`,
+        );
+      }),
+    );
+    await renderServer(<UploadPage />);
+    await userEvent.click(screen.getByRole("button", { name: "forward file" }));
+    await waitFor(() =>
+      expect(screen.getByRole("status").textContent).toBe("api.txt (text/plain): hello api"),
+    );
   });
 });
