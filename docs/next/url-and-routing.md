@@ -57,6 +57,7 @@ await renderServer(<Header />, { request: { url: "/posts", cookies: { session: "
 
 - Relative URLs such as `router.push("?page=3")` and relative `redirect()` in Actions are resolved against the jsdom URL (the given `url`) and recorded
 - The jsdom URL changes only when `url` is passed and is restored after each test. A basePath is added to the jsdom URL only
+- `cookies` takes the values as `cookies().get()` returns them, decoded. They are sent to the server in a `Cookie` header that Next encodes again with `encodeURIComponent`, so `headers().get("cookie")` can differ from the raw header a browser sends (`a={"x":1}` becomes `a=%7B%22x%22%3A1%7D`). A `cookie` header in `headers` is parsed and encoded again the same way, so the raw header cannot be kept
 - `rerender(ui, { request })` moves to another URL, keeping the state of Client Components. The cookies of the new request replace the ones Set-Cookie of earlier Actions gave
 - Code outside the router that calls `history.pushState` or `history.replaceState` (shallow URL updates) updates `usePathname` and `useSearchParams`, as Next's AppRouter does. Such updates are not navigations and do not render on the server
 - `router.back()` and `router.forward()` are not recorded in `getNextNavigations()`
