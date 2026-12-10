@@ -9,6 +9,8 @@
   </picture>
 </p>
 
+<p align="center"><strong>Server Components を、ブラウザなしでインテグレーションテストする。</strong></p>
+
 > [!WARNING]
 > experimental。Next の公開していない作りに頼るので、対応する Next は `~16.4` だけ。0.x の間はマイナーの版で壊れうる。
 
