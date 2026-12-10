@@ -18,6 +18,7 @@ import {
 } from "react";
 import type { RequestContext } from "../../index.tsx";
 import { PACKAGE_NAME } from "../shared/constants.ts";
+import { runOnServer } from "../shared/serverScope.ts";
 import type { RenderRequest } from "../rsc/entry.ts";
 import type { ActionResult, RscCall } from "../shared/types.ts";
 import { loadClientHooks } from "./clientHooks.ts";
@@ -108,9 +109,29 @@ function actionError({ error, digest }: SerializedActionResult) {
   return error;
 }
 
+// encodeReply builds the body with the test side's FormData and File, which the server side's FormData would turn into strings
+function toServerBody(body: string | FormData) {
+  if (typeof body === "string") return body;
+  return runOnServer(async () => {
+    const serverBody = new FormData();
+    for (const [key, value] of body) {
+      serverBody.append(
+        key,
+        typeof value === "string"
+          ? value
+          : new File([await value.arrayBuffer()], value.name, {
+              type: value.type,
+              lastModified: value.lastModified,
+            }),
+      );
+    }
+    return serverBody;
+  });
+}
+
 async function callAction(unit: Unit, id: string, args: unknown[], request: RenderRequest) {
   const stream = await unit.entry.callAction(
-    { ...request, actionId: id, body: await encodeReply(args) },
+    { ...request, actionId: id, body: await toServerBody(await encodeReply(args)) },
     unit.hooks,
   );
   const result = await createFromReadableStream<SerializedActionResult>(await buffered(stream));

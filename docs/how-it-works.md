@@ -86,6 +86,7 @@ What the library takes care of:
 - Mocks are applied where the worker's `ModuleRunner` fetches modules. If a resolved module is mocked, a module returning the factory result is returned instead. Server-side transforms do not depend on mocks
 - In watch mode, the worker reports the files each test file evaluated on the server side. The main process drops transform results on Vitest watcher changes and reruns the test files that used the file (added to `watchTriggerPatterns`)
 - `"use server"` on the Client Component side is replaced with `createServerReference` using plugin-rsc's development reference keys; calling it runs the server-side Action inside the worker
+- The server side shares the worker's globals with the test side, where Vitest's jsdom environment replaces `FormData`, `File` and `Blob` with jsdom's while `fetch`, `Request` and `Response` stay Node's. While the server side renders or runs an Action, these three globals return Node's classes, so a `FormData` built in server code can be sent with `fetch`. Server Action arguments are converted to them (keeping the name, type and contents of files). Code that runs outside a render or an Action, such as the top level of a server module, still sees jsdom's
 
 ## What the Next.js adapter adds
 

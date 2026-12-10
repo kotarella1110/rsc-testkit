@@ -22,6 +22,7 @@ At the end of each test, the renders it started are stopped, together with the r
 - Which packages stay non-external on the server side is decided by plugin-rsc from the `package.json` in the directory Vitest started in (`process.cwd()`)
 - Source maps of modules in `node_modules` are dropped on the server side. Stack traces of errors thrown there point to lines and columns of the transformed code. App files map back to their original lines
 - `"use server"` inside `node_modules` is not replaced with `createServerReference` on the test side (Vitest loads it without transforming)
+- A file chosen with `userEvent.upload` does not reach a Server Action through a submitted `<form>`: jsdom builds the form's `FormData` from the files it holds itself, and `userEvent.upload` only sets the input's `files` property, so the Action receives an empty file. Pass a `File`, or a `FormData` you build with `append`, to the Action instead
 
 ## Limitations of @rsc-testkit/next
 
