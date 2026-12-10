@@ -1,5 +1,15 @@
 # @rsc-testkit/next
 
+## 0.1.2
+
+### Patch Changes
+
+- [#19](https://github.com/kotarella1110/rsc-testkit/pull/19) [`aab6691`](https://github.com/kotarella1110/rsc-testkit/commit/aab669133aa52ce2eaafab8fc8ef4e64dfe0171d) Thanks [@kotarella1110](https://github.com/kotarella1110)! - Keep `usePathname` and `useSearchParams` on the old URL when `history.pushState` or `replaceState` runs in the same task as `router.push` or `router.replace` (nuqs with `shallow: false`), as Next.js does until the server's render arrives. Effects that depend on them no longer run once more with the old props.
+
+- [#18](https://github.com/kotarella1110/rsc-testkit/pull/18) [`218ab41`](https://github.com/kotarella1110/rsc-testkit/commit/218ab417a18bd0a4a4a5795a2a1e965f562734b6) Thanks [@kotarella1110](https://github.com/kotarella1110)! - Add the tagline to the README.
+- Updated dependencies [[`218ab41`](https://github.com/kotarella1110/rsc-testkit/commit/218ab417a18bd0a4a4a5795a2a1e965f562734b6), [`308c992`](https://github.com/kotarella1110/rsc-testkit/commit/308c9929a827dcdd3c5b44b4d0bdb7bd6d1e2849)]:
+  - @rsc-testkit/react@0.1.2
+
 ## 0.1.1
 
 ### Patch Changes
