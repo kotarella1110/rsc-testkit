@@ -9,6 +9,8 @@
   </picture>
 </p>
 
+<p align="center"><strong>Integration test Server Components, without a browser.</strong></p>
+
 rsc-testkit is a toolkit for Vitest that tests React Server Components one component at a time with React Testing Library. Server Components render on the server side, and the result is rendered into jsdom, so Client Components, Server Actions and Suspense work as usual. It works with Vitest only.
 
 ```tsx

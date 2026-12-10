@@ -4,9 +4,11 @@ import {
   Fragment,
   startTransition,
   useEffect,
+  useRef,
   useState,
   type Context,
   type ReactNode,
+  type RefObject,
 } from "react";
 import { globalKey } from "./constants.ts";
 import { rootTree, type NextRoute } from "./route.ts";
@@ -160,15 +162,37 @@ function currentLocation(): Location {
   return { pathname: url.pathname, searchParams: url.searchParams };
 }
 
+type HistoryTask = { synced: boolean; navigated: boolean };
+
+function currentTask(
+  task: RefObject<HistoryTask | null>,
+  setLocation: (location: Location) => void,
+): HistoryTask {
+  if (task.current) return task.current;
+  const created = { synced: false, navigated: false };
+  task.current = created;
+  queueMicrotask(() => {
+    task.current = null;
+    if (created.synced && !created.navigated) startTransition(() => setLocation(currentLocation()));
+  });
+  return created;
+}
+
 // Next's AppRouter syncs its state when code outside the router calls history.pushState or replaceState (shallow URL
-// updates such as nuqs makes), so usePathname and useSearchParams follow the URL without a request to the server
+// updates such as nuqs makes), so usePathname and useSearchParams follow the URL without a request to the server.
+// A router.push or replace in the same transition (nuqs with shallow: false) holds the sync until the server's render
+// arrives. Navigations are only recorded here, so such a sync is dropped and the rerender with the new URL applies it.
+// The transition cannot be observed, so updates made in the same task stand for it
 function useHistoryLocation(initial: Location) {
   const [location, setLocation] = useState(initial);
+  const task = useRef<HistoryTask | null>(null);
   useEffect(() => {
     const history = window.history;
     const pushState = history.pushState.bind(history);
     const replaceState = history.replaceState.bind(history);
-    const sync = () => startTransition(() => setLocation(currentLocation()));
+    const sync = () => {
+      currentTask(task, setLocation).synced = true;
+    };
     history.pushState = (...args) => {
       pushState(...args);
       sync();
@@ -184,7 +208,10 @@ function useHistoryLocation(initial: Location) {
       window.removeEventListener("popstate", sync);
     };
   }, []);
-  return location;
+  const holdSync = () => {
+    currentTask(task, setLocation).navigated = true;
+  };
+  return [location, holdSync] as const;
 }
 
 export function NextRouterProvider({
@@ -200,7 +227,7 @@ export function NextRouterProvider({
   children?: ReactNode;
 }) {
   const next = getClientInternals();
-  const location = useHistoryLocation({
+  const [location, holdHistorySync] = useHistoryLocation({
     pathname: route.pathname,
     searchParams: route.searchParams,
   });
@@ -240,6 +267,16 @@ export function NextRouterProvider({
     : children;
   return providers.reduceRight<ReactNode>(
     (inner, [context, value]) => createElement(context.Provider, { value }, inner),
-    createElement(Fragment, null, createElement(RouterDispatch, { onAction }), content),
+    createElement(
+      Fragment,
+      null,
+      createElement(RouterDispatch, {
+        onAction: (action) => {
+          if (action.type === next.ACTION_NAVIGATE) holdHistorySync();
+          onAction(action);
+        },
+      }),
+      content,
+    ),
   );
 }

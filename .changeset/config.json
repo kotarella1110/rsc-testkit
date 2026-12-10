@@ -2,7 +2,7 @@
   "$schema": "https://unpkg.com/@changesets/config@4.1.0/schema.json",
   "changelog": ["@changesets/changelog-github", { "repo": "kotarella1110/rsc-testkit" }],
   "commit": false,
-  "fixed": [],
+  "fixed": [["@rsc-testkit/*"]],
   "linked": [],
   "access": "public",
   "baseBranch": "main",
