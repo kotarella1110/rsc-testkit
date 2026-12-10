@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "paths": {
+      "@rsc-testkit/react": ["./src/index.tsx"],
+      "@rsc-testkit/react/*": ["./src/*"]
+    }
+  },
+  "include": ["src", "*.ts", "*.mts"],
+  "exclude": ["dist", "node_modules", "src/node_modules", "src/__tests__/tmp"]
+}
