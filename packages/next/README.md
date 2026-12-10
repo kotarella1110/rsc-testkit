@@ -9,6 +9,8 @@
   </picture>
 </p>
 
+<p align="center"><strong>Integration test Server Components, without a browser.</strong></p>
+
 > [!WARNING]
 > Experimental. Supports Next.js `~16.4` only, because it relies on unexported internals of Next.js. While 0.x, minor releases may break.
 
