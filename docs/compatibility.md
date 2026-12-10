@@ -2,6 +2,10 @@
 
 Both packages are experimental (0.x). `@rsc-testkit/react` relies on unexported internals of Vite, Vitest and `@vitejs/plugin-rsc`, and `@rsc-testkit/next` on those of Next.js; the versions below are the ones the tests ran against.
 
+## Node.js
+
+Both packages support Node.js `^24.0.0 || >=26.0.0`. CI runs the tests on Ubuntu with Node.js 24 and 26.
+
 ## @rsc-testkit/react
 
 The tests run against the lowest and the latest versions of the packages whose internals the plugin relies on.
