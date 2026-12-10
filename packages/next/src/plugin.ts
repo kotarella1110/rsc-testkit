@@ -3,7 +3,11 @@ import type { RscAdapter } from "@rsc-testkit/react/adapter";
 import "./augment.ts";
 import { provideNextConfig } from "./config.ts";
 import { FS_NAME, modulePath } from "./constants.ts";
-import { appRouterAliases, ESM_COPY_TO_CJS } from "./internals.ts";
+import {
+  appRouterAliases,
+  ESM_COPY_TO_CJS,
+  sharedAsyncStorageInstanceModule,
+} from "./internals.ts";
 import { useCacheOnServer } from "./useCachePlugin.ts";
 
 // plugin-rsc only keeps next non-external when next is a dependency in the package.json of cwd. Always keep it non-external so both cases behave the same.
@@ -16,6 +20,15 @@ const transformNextOnServer: Plugin = {
         resolve: { noExternal: ["next"] },
         optimizeDeps: { exclude: ["next"] },
       };
+  },
+};
+
+// Next.js reads its request stores from these modules. Both copies of next have to use the same stores
+const shareAsyncStorageOnServer: Plugin = {
+  name: `${FS_NAME}:async-storage`,
+  enforce: "pre",
+  load(id) {
+    return sharedAsyncStorageInstanceModule(id);
   },
 };
 
@@ -42,7 +55,7 @@ export function nextAdapter(options: NextAdapterOptions = {}): RscAdapter {
   return {
     name: "next",
     server: {
-      plugins: () => [transformNextOnServer, ...useCacheOnServer()],
+      plugins: () => [transformNextOnServer, shareAsyncStorageOnServer, ...useCacheOnServer()],
       setup: modulePath("server"),
       // Next.js skips the unused modules of barrels free of side effects; rscTestkit({ server: { lazyBarrel: false } }) still wins
       lazyBarrel: true,

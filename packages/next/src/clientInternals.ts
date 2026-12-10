@@ -249,8 +249,9 @@ export function NextRouterProvider({
       next.LayoutRouterContext,
       {
         parentTree: tree,
-        // useRouter reads bfcacheId. There is no rendered tree, so use Next's default of 0
+        // useRouter reads bfcacheId (Next.js 16.3 from parentCacheNode). There is no rendered tree, so use Next's default of 0
         parentRenderTree: { data: { bfcacheId: 0 } },
+        parentCacheNode: { bfcacheId: 0 },
         parentSegmentPath: null,
         parentParams: route.params,
         parentLoadingData: null,

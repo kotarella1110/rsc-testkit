@@ -17,6 +17,7 @@ import * as cacheExports from "./cache.ts";
 import { DEFINE_ENV_KEYS } from "./config.ts";
 import {
   appRouterAliases,
+  asyncStorageInstanceExport,
   ESM_COPY_TO_CJS,
   clearIncrementalCache,
   createIncrementalCache,
@@ -278,6 +279,19 @@ describe("Next.js internals", () => {
       "pendingNestedCacheMetadata:",
     ])
       expect(wrapper).toContain(field);
+  });
+
+  test("each module holding one of Next's AsyncLocalStorage instances exports it under the name of the file, which the rsc side is given on Next.js 16.3", () => {
+    const dir = path.dirname(
+      require.resolve("next/dist/server/app-render/work-unit-async-storage-instance.js"),
+    );
+    const files = fs.readdirSync(dir).filter((file) => file.endsWith("-async-storage-instance.js"));
+    expect(files).toContain("work-unit-async-storage-instance.js");
+    for (const file of files) {
+      const instance = asyncStorageInstanceExport(path.join(dir, file));
+      expect(instance).toBeDefined();
+      expect(require(instance!.file)).toHaveProperty([instance!.name]);
+    }
   });
 
   test("Next's route matching drops route groups and slots, decodes params and splits catch-alls", () => {
