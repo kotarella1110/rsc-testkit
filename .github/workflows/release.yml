@@ -53,11 +53,13 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read # checks out the repository
-      id-token: write # signs the provenance, and later exchanges OIDC for npm trusted publishing
+      id-token: write # signs the provenance and exchanges OIDC for npm trusted publishing
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The script compares the package versions with the commit before the push
+          fetch-depth: 0
       - uses: flatt-security/setup-takumi-guard-npm@14f07d0cbc739b42a1b7c70a04c2b84cd1318ddd # v1.4.0
       - uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
         with:
@@ -71,4 +73,4 @@ jobs:
       - run: .github/scripts/stage-packages.sh
         env:
           NPM_VERSION: 11.21.3
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_STAGE_TOKEN }}
+          BEFORE_SHA: ${{ github.event.before }}

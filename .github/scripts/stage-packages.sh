@@ -1,32 +1,27 @@
 #!/usr/bin/env bash
-# Stages every public workspace package whose version is neither published nor staged on npm yet.
-# Environment: NPM_VERSION, NODE_AUTH_TOKEN, RUNNER_TEMP, GITHUB_STEP_SUMMARY, and DRY_RUN=true to only report
+# Stages every public workspace package whose version this push changed and that is not published on npm yet.
+# npm authenticates through the trusted publisher with OIDC; no token is used, so a misconfigured trusted publisher
+# fails the stage instead of falling back to a token.
+# Environment: NPM_VERSION, RUNNER_TEMP, GITHUB_STEP_SUMMARY, BEFORE_SHA (the commit before the push), and DRY_RUN=true
+# to only report
 set -euo pipefail
 
 registry="https://registry.npmjs.org/"
 destination="$RUNNER_TEMP/stage"
 mkdir -p "$destination"
 
-# The token goes into a user config of its own, so the repository's .npmrc (the read-only Takumi Guard proxy for
-# installs) stays as it is
+# setup-takumi-guard-npm points NPM_CONFIG_USERCONFIG at a file whose registry is the read-only proxy for installs.
+# Staging uses an empty user config of its own, and every command passes --registry. npm reads environment keys
+# case-insensitively, so both spellings are set
 userconfig="$RUNNER_TEMP/stage.npmrc"
-# npm reads the token from the environment, so it is not written to disk
-# shellcheck disable=SC2016
-printf '//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}\n' > "$userconfig"
-# setup-takumi-guard-npm exports NPM_CONFIG_USERCONFIG for installs, and npm reads environment keys
-# case-insensitively, so both spellings point at this file; otherwise npm may read Takumi Guard's file and send no token
+: > "$userconfig"
 export NPM_CONFIG_USERCONFIG="$userconfig"
 export npm_config_userconfig="$userconfig"
+unset NODE_AUTH_TOKEN
 
 npm_cli() {
   npx --yes "npm@${NPM_VERSION}" "$@"
 }
-
-# Fails early with a clear message instead of an E401 from a later lookup
-if [[ "${DRY_RUN:-false}" != "true" ]] && ! npm_cli whoami --registry "$registry" > /dev/null; then
-  echo "npm did not accept NODE_AUTH_TOKEN for $registry. Check the NPM_STAGE_TOKEN secret." >&2
-  exit 1
-fi
 
 # Prints "yes" or "no". A failure other than "not found" stops the script instead of being read as "no"
 published() {
@@ -41,26 +36,16 @@ published() {
   fi
 }
 
-staged() {
-  local output
-  # Staging a new package creates it with a public 0.0.0-stage placeholder, so a package npm does not know has nothing
-  # staged. npm stage list answers 401 rather than 404 for such a package
-  if ! output="$(npm_cli view "$1" name --registry "$registry" 2>&1)"; then
-    if grep -q "E404" <<<"$output"; then
-      echo no
-      return
-    fi
-    echo "$output" >&2
-    return 1
+# The version in the manifest before this push, or nothing when there is no earlier commit to compare with
+previous_version() {
+  if [[ -z "${BEFORE_SHA:-}" || "$BEFORE_SHA" =~ ^0+$ ]] || ! git cat-file -e "$BEFORE_SHA:$1" 2>/dev/null; then
+    return
   fi
-  if output="$(npm_cli stage list "$1" --json --registry "$registry" 2>&1)"; then
-    grep -qF "\"$2\"" <<<"$output" && echo yes || echo no
-  elif grep -q "E404" <<<"$output"; then
-    echo no
-  else
-    echo "$output" >&2
-    return 1
-  fi
+  git show "$BEFORE_SHA:$1" | node -e '
+    let input = "";
+    process.stdin.on("data", (chunk) => (input += chunk));
+    process.stdin.on("end", () => console.log(JSON.parse(input).version));
+  '
 }
 
 staged_any=false
@@ -85,10 +70,13 @@ for manifest in packages/*/package.json; do
     echo "- \`$name@$version\`: already published" >> "$GITHUB_STEP_SUMMARY"
     continue
   fi
-  is_staged="$(staged "$name" "$version")"
-  if [[ "$is_staged" == "yes" ]]; then
-    echo "$name@$version is already staged"
-    echo "- \`$name@$version\`: already staged, waiting for approval" >> "$GITHUB_STEP_SUMMARY"
+  # A staged version is not visible without a session, and OIDC tokens cannot run npm stage list, so a version is
+  # staged by the push that sets it. Later pushes leave it waiting for approval; re-run that push's workflow to stage
+  # it again after a failure
+  before="$(previous_version "$manifest")"
+  if [[ "$before" == "$version" ]]; then
+    echo "$name@$version was staged by an earlier push"
+    echo "- \`$name@$version\`: not changed by this push, staged earlier and waiting for approval" >> "$GITHUB_STEP_SUMMARY"
     continue
   fi
   # pnpm pack replaces workspace: and catalog: ranges with the versions they point to, which npm pack would not
