@@ -1,0 +1,92 @@
+name: Upstream
+
+on:
+  schedule:
+    # Every Monday, to notice new releases of vite, vitest, @vitejs/plugin-rsc and Vite+
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  upstream:
+    name: check-upstream ${{ matrix.args }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        args: ["--latest", "--min", "--vite-plus latest"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: flatt-security/setup-takumi-guard-npm@14f07d0cbc739b42a1b7c70a04c2b84cd1318ddd # v1.4.0
+      - uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
+        with:
+          node-version-file: .node-version
+          cache: true
+          run-install: |
+            - args: ["--frozen-lockfile"]
+      # The matrix value holds an option and its argument, so split it into words
+      - run: |
+          read -ra args <<< "$ARGS"
+          pnpm check-upstream "${args[@]}"
+        env:
+          ARGS: ${{ matrix.args }}
+
+  # Scheduled, manual and main runs have no pull request to report to, so a failure opens (or comments on) an issue
+  report-failure:
+    name: Open or update the failure issue
+    needs: upstream
+    if: failure() && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read # checks out the script
+      actions: read # lists the failed jobs of this run
+      issues: write # creates the label and opens, comments on and closes the issue
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - run: .github/scripts/track-scheduled-run.sh failure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          LABEL: upstream-failure
+          LABEL_DESCRIPTION: "Upstream workflow failed: tests against new upstream versions"
+          TITLE: "Upstream check failed against new versions of vite, vitest, plugin-rsc or Vite+"
+          GUIDE_URL: https://github.com/kotarella1110/rsc-testkit/blob/main/CONTRIBUTING.md#dependencies
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+  close-failure:
+    name: Close the failure issue
+    needs: upstream
+    if: success() && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read # checks out the script
+      actions: read # lists the failed jobs of this run
+      issues: write # creates the label and opens, comments on and closes the issue
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - run: .github/scripts/track-scheduled-run.sh success
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          LABEL: upstream-failure
+          LABEL_DESCRIPTION: "Upstream workflow failed: tests against new upstream versions"
+          TITLE: "Upstream check failed against new versions of vite, vitest, plugin-rsc or Vite+"
+          GUIDE_URL: https://github.com/kotarella1110/rsc-testkit/blob/main/CONTRIBUTING.md#dependencies
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

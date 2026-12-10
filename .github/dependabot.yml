@@ -1,0 +1,73 @@
+version: 2
+updates:
+  # Dependabot reads the registry from the committed .npmrc (Takumi Guard). A top-level `registries` entry is not used:
+  # npm-registry needs a token or a username and password, and Takumi Guard needs neither.
+  # pnpm workspace: the catalog in pnpm-workspace.yaml covers packages/* and examples/*.
+  # peerDependencies are written out (not catalog:), so Dependabot leaves the published ranges alone
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    # The same delay as minimumReleaseAge in pnpm-workspace.yaml (1 day)
+    cooldown:
+      default-days: 1
+      semver-major-days: 1
+      semver-minor-days: 1
+      semver-patch-days: 1
+    versioning-strategy: increase-if-necessary
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+      include: scope
+    ignore:
+      # The Next.js adapter supports ~16.4 only, and plugin-rsc 0.x minors can break the internals the
+      # packages rely on. Moving to them is a decision about the peer ranges, made by hand after check-upstream
+      - dependency-name: next
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: "@vitejs/plugin-rsc"
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: vite
+        update-types: [version-update:semver-major]
+      - dependency-name: vitest
+        update-types: [version-update:semver-major]
+    groups:
+      # Everything except the upstream packages that src/internal/unstable relies on. Those get a pull request
+      # each, so a failing CI run names the package; check-upstream already runs the latest of them weekly
+      dev-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        exclude-patterns:
+          - vite
+          - vitest
+          - "@vitejs/plugin-rsc"
+          - next
+          - react
+          - react-dom
+      example-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        exclude-patterns:
+          - next
+          - react
+          - react-dom
+
+  # Actions are pinned to commit SHAs with the version in a trailing comment, which Dependabot updates together
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    # The same delay as minimumReleaseAge in pnpm-workspace.yaml (1 day)
+    cooldown:
+      default-days: 1
+      semver-major-days: 1
+      semver-minor-days: 1
+      semver-patch-days: 1
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      actions:
+        patterns: ["*"]

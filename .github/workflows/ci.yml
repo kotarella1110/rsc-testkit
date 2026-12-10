@@ -1,0 +1,117 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.ref_name != 'main' }}
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # changeset status compares against the base branch
+          fetch-depth: 0
+      - uses: flatt-security/setup-takumi-guard-npm@14f07d0cbc739b42a1b7c70a04c2b84cd1318ddd # v1.4.0
+      - uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
+        with:
+          node-version-file: .node-version
+          cache: true
+          run-install: |
+            - args: ["--frozen-lockfile"]
+      # examples/next type-checks against the PageProps type that next typegen generates
+      - run: pnpm --filter @rsc-testkit-examples/next typegen
+      - run: vp check
+      - run: pnpm check-readmes
+      - run: pnpm check-supply-chain
+      # pnpm in this job resolves through Takumi Guard, and Takumi Guard refuses the known-malicious test package
+      - name: Check that installs go through Takumi Guard
+        run: |
+          registry="$(pnpm config get registry)"
+          echo "pnpm registry: $registry"
+          test "${registry%/}" = "https://npm.flatt.tech"
+          status="$(curl -s -o /dev/null -w '%{http_code}' "${registry%/}/@panda-guard%2ftest-malicious")"
+          echo "@panda-guard/test-malicious: HTTP $status"
+          test "$status" = "403"
+      - run: pnpm build
+      - name: Changeset status
+        if: github.event_name == 'pull_request'
+        run: pnpm changeset status --since="origin/$BASE_REF"
+        env:
+          BASE_REF: ${{ github.base_ref }}
+
+  test:
+    name: Test (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        node: ["22", "24", "26"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: flatt-security/setup-takumi-guard-npm@14f07d0cbc739b42a1b7c70a04c2b84cd1318ddd # v1.4.0
+      - uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
+        with:
+          node-version: ${{ matrix.node }}
+          cache: true
+          run-install: |
+            - args: ["--frozen-lockfile"]
+      # The examples use the packages through their built entry points
+      - run: pnpm build
+      - run: pnpm test
+
+  test-windows:
+    name: Test (windows-latest, Node 26, allowed to fail)
+    runs-on: windows-latest
+    # Windows is not tested yet (README), so failures do not block
+    continue-on-error: true
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: flatt-security/setup-takumi-guard-npm@14f07d0cbc739b42a1b7c70a04c2b84cd1318ddd # v1.4.0
+      - uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
+        with:
+          node-version-file: .node-version
+          cache: true
+          run-install: |
+            - args: ["--frozen-lockfile"]
+      - run: pnpm build
+      - run: pnpm test
+
+  consumer:
+    name: Packed packages
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: flatt-security/setup-takumi-guard-npm@14f07d0cbc739b42a1b7c70a04c2b84cd1318ddd # v1.4.0
+      - uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
+        with:
+          node-version-file: .node-version
+          cache: true
+          run-install: |
+            - args: ["--frozen-lockfile"]
+      - run: pnpm check-consumer
+      - run: pnpm check-consumer --skip-build --vite-plus 1.10.0

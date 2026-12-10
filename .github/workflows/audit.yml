@@ -1,0 +1,87 @@
+name: Audit
+
+on:
+  push:
+    branches: [main]
+    paths: ["pnpm-lock.yaml", ".github/workflows/audit.yml"]
+  pull_request:
+    paths: ["pnpm-lock.yaml", ".github/workflows/audit.yml"]
+  schedule:
+    # Every Monday, to catch advisories published after the lockfile last changed
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  pnpm-audit:
+    name: pnpm audit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: flatt-security/setup-takumi-guard-npm@14f07d0cbc739b42a1b7c70a04c2b84cd1318ddd # v1.4.0
+      - uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
+        with:
+          node-version-file: .node-version
+          # pnpm audit reads the lockfile, so nothing needs to be installed
+          run-install: false
+      - run: pnpm audit --audit-level moderate
+
+  # Scheduled, manual and main runs have no pull request to report to, so a failure opens (or comments on) an issue
+  report-failure:
+    name: Open or update the failure issue
+    needs: pnpm-audit
+    if: failure() && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read # checks out the script
+      actions: read # lists the failed jobs of this run
+      issues: write # creates the label and opens, comments on and closes the issue
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - run: .github/scripts/track-scheduled-run.sh failure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          LABEL: audit-failure
+          LABEL_DESCRIPTION: "Audit workflow failed: pnpm audit found advisories"
+          TITLE: "pnpm audit found advisories in the lockfile"
+          GUIDE_URL: https://github.com/kotarella1110/rsc-testkit/blob/main/CONTRIBUTING.md#security-checks
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+  close-failure:
+    name: Close the failure issue
+    needs: pnpm-audit
+    if: success() && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read # checks out the script
+      actions: read # lists the failed jobs of this run
+      issues: write # creates the label and opens, comments on and closes the issue
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - run: .github/scripts/track-scheduled-run.sh success
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          LABEL: audit-failure
+          LABEL_DESCRIPTION: "Audit workflow failed: pnpm audit found advisories"
+          TITLE: "pnpm audit found advisories in the lockfile"
+          GUIDE_URL: https://github.com/kotarella1110/rsc-testkit/blob/main/CONTRIBUTING.md#security-checks
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
