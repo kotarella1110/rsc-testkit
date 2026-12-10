@@ -1,9 +1,9 @@
-import { getPluginApi } from "@vitejs/plugin-rsc";
 import type { DevEnvironment, EnvironmentModuleNode, ViteDevServer } from "vite";
 import type { FetchFunctionOptions } from "vite/module-runner";
-import { PACKAGE_NAME, RSC_ENTRY } from "../shared/constants.ts";
+import { RSC_ENTRY } from "../shared/constants.ts";
 import type { Invalidations, RelayFetchResult, SerializedBuiltin } from "../shared/protocol.ts";
 import type { RscServerBase, RscTestkitOptions } from "../shared/types.ts";
+import { serverReferenceKey } from "../unstable/pluginRscManager.ts";
 import { idToUrl } from "../unstable/viteIds.ts";
 import { onModuleGraphInvalidation } from "../unstable/viteServer.ts";
 import { InvalidationLog } from "./invalidationLog.ts";
@@ -96,12 +96,8 @@ export class RscModules {
     );
   }
 
-  // The same key plugin-rsc gives the Server Action when the rsc side transforms the file
   serverReferenceKey(file: string) {
-    const api = getPluginApi(this.server.config);
-    if (!api)
-      throw new Error(`[${PACKAGE_NAME}] @vitejs/plugin-rsc is missing from the rsc server.`);
-    return api.manager.serverReferences.resolve(file, "rsc").referenceKey;
+    return serverReferenceKey(this.server.config, file);
   }
 
   getInvalidations(since: number): Invalidations {
