@@ -115,17 +115,17 @@ While the versions are `0.x`, use `minor` for breaking changes and `patch` for t
 Releases use npm's [staged publishing](https://docs.npmjs.com/cli/commands/npm-stage): CI stages a version, and it becomes public only when a maintainer approves it with two-factor authentication.
 
 1. The Release workflow (`release.yml`) keeps the Version Packages pull request up to date. Merge it when the release is ready. The Check job skips `changeset status` on that pull request, since it consumes the changesets
-2. On that push to `main`, no changesets are left, and the Stage job builds the packages, packs each public package with `pnpm pack` (which replaces the `workspace:` and `catalog:` ranges) and runs `npm stage publish` on the tarball with provenance, against registry.npmjs.org. Versions already published or staged are skipped, so the job can run on every push. The job summary lists what was staged
+2. On that push to `main`, no changesets are left, and the Stage job builds the packages, packs each public package with `pnpm pack` (which replaces the `workspace:` and `catalog:` ranges) and runs `npm stage publish` on the tarball with provenance, against registry.npmjs.org. Only versions that this push changed and that are not published are staged: a staged version cannot be seen without a session, and the OIDC tokens of trusted publishing cannot run `npm stage list`. Later pushes leave a staged version waiting for approval. If staging fails, re-run the workflow of the push that changed the version. The job summary lists what was staged
 3. Approve each staged version: `npm stage list @rsc-testkit/react`, then `npm stage approve <stage-id>`, or under Staged Packages on npmjs.com
 4. After approving, check that the version shows its provenance on npmjs.com (or with `npm audit signatures` in a project that installs it)
 
-Until trusted publishing is set up, the Stage job authenticates with `NPM_STAGE_TOKEN`, a granular access token limited to staging ("Read and write (stage only)", no 2FA bypass, scope `@rsc-testkit`). Staging a package that does not exist yet creates it, and npm keeps a placeholder `0.0.0-stage` version for it.
+The Stage job authenticates with npm's trusted publishing (OIDC; the job has `id-token: write`). npm tries it first and falls back to `NPM_STAGE_TOKEN`, a granular access token limited to staging ("Read and write (stage only)", no 2FA bypass, scope `@rsc-testkit`), while that secret exists. The first release was staged with the token; staging a package that did not exist yet created it, and npm keeps a placeholder `0.0.0-stage` version for it.
 
-After the first release, switch to trusted publishing:
+To finish the switch to trusted publishing:
 
 1. On npmjs.com, add a trusted publisher to each package: repository `kotarella1110/rsc-testkit`, workflow `release.yml`, with only `npm stage publish` allowed
-2. Within two days, stage and approve one release through it, with `NODE_AUTH_TOKEN` removed from the Stage job so it uses OIDC (the job already has `id-token: write`)
-3. Delete the `NPM_STAGE_TOKEN` secret and revoke the token
+2. Within two days, stage and approve one release through it. The workflow needs no change: with the trusted publisher in place, npm uses OIDC even while the token is still set
+3. Delete the `NPM_STAGE_TOKEN` secret and revoke the token on npmjs.com. The Stage job then runs with OIDC only
 4. In each package's settings on npmjs.com, set Publishing access to "Require two-factor authentication and disallow tokens"
 
 Git tags and GitHub Releases are not created yet, because CI does not know when a staged version is approved. This is to be decided later.
