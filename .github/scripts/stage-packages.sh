@@ -13,11 +13,20 @@ userconfig="$RUNNER_TEMP/stage.npmrc"
 # npm reads the token from the environment, so it is not written to disk
 # shellcheck disable=SC2016
 printf '//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}\n' > "$userconfig"
+# setup-takumi-guard-npm exports NPM_CONFIG_USERCONFIG for installs, and npm reads environment keys
+# case-insensitively, so both spellings point at this file; otherwise npm may read Takumi Guard's file and send no token
+export NPM_CONFIG_USERCONFIG="$userconfig"
 export npm_config_userconfig="$userconfig"
 
 npm_cli() {
   npx --yes "npm@${NPM_VERSION}" "$@"
 }
+
+# Fails early with a clear message instead of an E401 from a later lookup
+if [[ "${DRY_RUN:-false}" != "true" ]] && ! npm_cli whoami --registry "$registry" > /dev/null; then
+  echo "npm did not accept NODE_AUTH_TOKEN for $registry. Check the NPM_STAGE_TOKEN secret." >&2
+  exit 1
+fi
 
 # Prints "yes" or "no". A failure other than "not found" stops the script instead of being read as "no"
 published() {
@@ -34,6 +43,16 @@ published() {
 
 staged() {
   local output
+  # Staging a new package creates it with a public 0.0.0-stage placeholder, so a package npm does not know has nothing
+  # staged. npm stage list answers 401 rather than 404 for such a package
+  if ! output="$(npm_cli view "$1" name --registry "$registry" 2>&1)"; then
+    if grep -q "E404" <<<"$output"; then
+      echo no
+      return
+    fi
+    echo "$output" >&2
+    return 1
+  fi
   if output="$(npm_cli stage list "$1" --json --registry "$registry" 2>&1)"; then
     grep -qF "\"$2\"" <<<"$output" && echo yes || echo no
   elif grep -q "E404" <<<"$output"; then
