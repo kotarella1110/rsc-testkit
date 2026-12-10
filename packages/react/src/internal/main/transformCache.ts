@@ -9,7 +9,13 @@ import {
   setTransformResult,
 } from "../unstable/viteServer.ts";
 import { environmentKey, sha1 } from "./cacheKey.ts";
-import { CacheStore, ENTRY_FORMAT_VERSION, type ResolveRecord } from "./cacheStore.ts";
+import {
+  CacheStore,
+  ENTRY_FORMAT_VERSION,
+  type FileRecord,
+  type ResolveRecord,
+} from "./cacheStore.ts";
+import { transformDependencies, type TransformDependencies } from "./transformDependencies.ts";
 
 export type PrepareOutcome = "memory" | "disk" | "transform" | "unsaved";
 
@@ -21,6 +27,14 @@ export type CacheOptions = {
 
 function cleanUrl(id: string) {
   return id.replace(/[?#].*$/, "");
+}
+
+async function fileHash(file: string) {
+  try {
+    return sha1(await fs.promises.readFile(file, "utf8"));
+  } catch {
+    return null;
+  }
 }
 
 class ResolveRecorder {
@@ -56,12 +70,14 @@ export class TransformCache {
   private readonly saving = new Map<string, Promise<void>>();
   private readonly recorder = new ResolveRecorder();
   private readonly resolveId: DevEnvironment["pluginContainer"]["resolveId"];
+  private readonly dependencies: TransformDependencies | undefined;
 
   private constructor(
     private readonly environment: DevEnvironment,
     private readonly store: CacheStore | undefined,
     private readonly key: string,
   ) {
+    this.dependencies = transformDependencies(environment);
     const container = environment.pluginContainer;
     // Some plugins fill state as a side effect of resolution (plugin-rsc's packageSources), so the specifiers are recorded and resolved again on restore
     this.resolveId = store
@@ -136,20 +152,26 @@ export class TransformCache {
     );
   }
 
-  // Restore only when every recorded resolution still matches; a new file can change where a specifier resolves
+  // Restore only when every recorded resolution still matches; a new file can change where a specifier resolves.
+  // Files read during the transform (barrels followed by the import rewrite) must still have the same contents
   private async restore(mod: EnvironmentModuleNode, key: string) {
     const entry = await this.store!.read(key, mod.id!);
     if (!entry) return false;
-    const same = await Promise.all(
-      entry.resolves.map(async ([source, importer, id]) => {
+    const same = await Promise.all([
+      ...entry.resolves.map(async ([source, importer, id]) => {
         try {
           return ((await this.resolveId(source, importer))?.id ?? null) === id;
         } catch {
           return false;
         }
       }),
-    );
+      ...entry.files.map(async ([file, hash]) => (await fileHash(file)) === hash),
+    ]);
     if (!same.every(Boolean)) return false;
+    this.dependencies?.restore(mod.id!, {
+      files: entry.files.map(([file]) => file),
+      resolves: [],
+    });
     if (mod.transformResult) return true;
     await setTransformResult(this.environment.moduleGraph, mod, {
       code: entry.code,
@@ -168,20 +190,27 @@ export class TransformCache {
     resolves: ResolveRecord[],
   ) {
     if (this.saving.has(key)) return;
+    const inputs = this.dependencies?.of(mod.id!) ?? { files: [], resolves: [] };
     // A failed write only means transforming again next time, so it must not fail the test
-    const writing = this.store!.write({
-      version: ENTRY_FORMAT_VERSION,
-      key,
-      id: mod.id!,
-      url: mod.url,
-      file: mod.file,
-      code: result.code,
-      map: result.map,
-      deps: result.deps,
-      dynamicDeps: result.dynamicDeps,
-      ssr: (result as { ssr?: boolean }).ssr,
-      resolves,
-    })
+    const writing = Promise.all(
+      inputs.files.map(async (file): Promise<FileRecord> => [file, await fileHash(file)]),
+    )
+      .then((files) =>
+        this.store!.write({
+          version: ENTRY_FORMAT_VERSION,
+          key,
+          id: mod.id!,
+          url: mod.url,
+          file: mod.file,
+          code: result.code,
+          map: result.map,
+          deps: result.deps,
+          dynamicDeps: result.dynamicDeps,
+          ssr: (result as { ssr?: boolean }).ssr,
+          resolves: [...resolves, ...inputs.resolves],
+          files,
+        }),
+      )
       .catch(() => {})
       .finally(() => this.saving.delete(key));
     this.saving.set(key, writing);

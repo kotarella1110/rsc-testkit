@@ -17,6 +17,7 @@ export default defineConfig(
     plugins: [
       rscTestkit({
         server: {
+          lazyBarrel: true,
           plugins: () => [
             {
               name: "test:no-external",
@@ -24,7 +25,13 @@ export default defineConfig(
                 if (name === "rsc")
                   return {
                     resolve: {
-                      noExternal: ["fake-ui", "fake-consumer", "fake-client-ui", "fake-client-lib"],
+                      noExternal: [
+                        "fake-ui",
+                        "fake-consumer",
+                        "fake-client-ui",
+                        "fake-client-lib",
+                        "fake-barrel",
+                      ],
                     },
                   };
               },

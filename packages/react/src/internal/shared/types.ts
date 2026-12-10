@@ -9,6 +9,8 @@ export interface RscAdapter {
     setup?: string;
     // Specifiers replaced on the server side, with absolute paths
     modules?: Record<string, string>;
+    // Default of server.lazyBarrel, used unless the user sets it
+    lazyBarrel?: boolean;
   };
   client?: {
     plugins?: () => PluginOption[];
@@ -36,6 +38,12 @@ export interface RscTestkitOptions {
       external?: string[];
     };
     define?: Record<string, unknown>;
+    /**
+     * Lazy barrel: the modules that a barrel file declared free of side effects by the "sideEffects" field of package.json
+     * re-exports, but that the import does not use, are not loaded or evaluated on the server side, as in Next.js.
+     * Defaults to true when an adapter turns it on, false otherwise.
+     */
+    lazyBarrel?: boolean;
   };
 }
 

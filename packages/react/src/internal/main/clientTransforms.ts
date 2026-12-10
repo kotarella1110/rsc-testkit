@@ -1,22 +1,11 @@
 import { hasDirective, transformDirectiveProxyExport } from "@vitejs/plugin-rsc/transforms";
 import { parseAst, type Plugin } from "vite";
-import { keyName, walk, type Node } from "./ast.ts";
+import { applyEdits, keyName, walk, type Edit, type Node } from "./ast.ts";
 import { INJECTED, PACKAGE_NAME, PLUGIN_NAME } from "../shared/constants.ts";
 import { CLIENT_RUNTIME } from "../unstable/pluginRsc.ts";
 
-type Edit = { start: number; end: number; text: string };
-
 const SERVER_ONLY_ID = `\0${PLUGIN_NAME}:server-only`;
 const PREFETCH_PREFIX = `virtual:${PLUGIN_NAME}/prefetch?`;
-
-function applyEdits(code: string, edits: Edit[]) {
-  return edits
-    .toSorted((a, b) => b.start - a.start)
-    .reduce(
-      (output, edit) => output.slice(0, edit.start) + edit.text + output.slice(edit.end),
-      code,
-    );
-}
 
 function fileOf(id: string) {
   return id.split("?")[0];
