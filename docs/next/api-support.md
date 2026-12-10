@@ -23,6 +23,8 @@ export default defineConfig({
 
 `nextAdapter({ dir })` changes the directory where next.config is looked up. Defaults to the Vite root.
 
+`nextAdapter()` turns on [`server.lazyBarrel`](../react/configuration.md#lazy-barrel) by default: like Next.js, the server side does not load or evaluate the modules that a barrel file free of side effects (`sideEffects` in `package.json`) re-exports but an import does not use. `rscTestkit({ server: { lazyBarrel: false } })` turns it off.
+
 Tests import from `@rsc-testkit/next` (`routeRequest`, `getNextRequests`, `getLastNextAction`, `getNextNavigations` and the error classes). Importing either entry extends the type of `request` (`cookies`, `headers`, `url`, `route`, `layout`) and the matcher types.
 
 On the rsc side `next` is not externalized: Vite transforms it with the `react-server` condition, so the Next.js server code uses the same React as your components.

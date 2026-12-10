@@ -6,6 +6,10 @@ Server module state is discarded per test file (per test with `server: { isolati
 
 `rsc.resetModules()` makes the next `renderServer` re-evaluate the server modules.
 
+## Errors from modules a component does not use
+
+`createContext is not a function` or `... .defineProperty is not a function` thrown from a module that the component does not use, but that a barrel file it imports from re-exports, means the server side evaluated the whole barrel file. Next.js skips those modules when the package declares `"sideEffects": false`. See [Lazy barrel](../react/configuration.md#lazy-barrel): turn on `server.lazyBarrel` (the Next.js adapter does), or replace the module with an empty one on the server side.
+
 ## Timeouts
 
 The first `renderServer` of a test file evaluates the server modules (React, the plugin-rsc runtime, the adapters' server setup). The package does that in a `beforeAll` hook as soon as the test file imports `@rsc-testkit/react`, so it counts against `hookTimeout` rather than the first test's `testTimeout`. Under heavy parallel load the first render can still take a few seconds; raise `testTimeout` (for example to `10_000`) rather than disabling file parallelism.
