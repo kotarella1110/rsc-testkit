@@ -5,7 +5,7 @@ import { act, render, screen } from "@testing-library/react";
 import { usePathname, useRouter, useSelectedLayoutSegments } from "next/navigation";
 import { useOffline } from "next/offline";
 import { dispatchOfflineChange } from "next/dist/client/components/use-offline";
-import { getClientInternals, NextRouterProvider, type RouterAction } from "./router.ts";
+import { getClientInternals, NextRouterProvider, type RouterEvent } from "./router.ts";
 import { parseRoute } from "../../route.ts";
 
 function Hooks() {
@@ -21,11 +21,26 @@ function OfflineStatus() {
   return <p>offline: {String(useOffline())}</p>;
 }
 
+function renderRouter() {
+  const onRouterEvent = vi.fn<(event: RouterEvent) => void>();
+  render(
+    <NextRouterProvider route={parseRoute({})} onRouterEvent={onRouterEvent} images={undefined}>
+      <Hooks />
+    </NextRouterProvider>,
+  );
+  const router = getClientInternals().publicAppRouterInstance as {
+    push(href: string, options?: { scroll?: boolean }): void;
+    replace(href: string, options?: { scroll?: boolean }): void;
+    refresh(): void;
+  };
+  return { router, onRouterEvent };
+}
+
 // Fails when an upgrade of Next.js changes the internals the adapter relies on in the test side
 describe("Next.js client internals", () => {
   test("useOffline reads Next's OfflineProvider, which the provider adds with experimental.useOffline", () => {
     render(
-      <NextRouterProvider route={parseRoute({})} onAction={() => {}} images={undefined}>
+      <NextRouterProvider route={parseRoute({})} onRouterEvent={() => {}} images={undefined}>
         <OfflineStatus />
       </NextRouterProvider>,
     );
@@ -37,7 +52,7 @@ describe("Next.js client internals", () => {
 
   test("the Provider Contexts are the same instances the next/navigation hooks read", () => {
     render(
-      <NextRouterProvider route={parseRoute({})} onAction={() => {}} images={undefined}>
+      <NextRouterProvider route={parseRoute({})} onRouterEvent={() => {}} images={undefined}>
         <Hooks />
       </NextRouterProvider>,
     );
@@ -52,29 +67,39 @@ describe("Next.js client internals", () => {
     expect(navigation).toMatch(/layout\?\.(parentRenderTree\.data|parentCacheNode)\.bfcacheId/);
   });
 
-  test("navigator push passes ACTION_NAVIGATE and the URL to the action queue dispatch", () => {
-    const onAction = vi.fn<(action: RouterAction) => void>();
-    render(
-      <NextRouterProvider route={parseRoute({})} onAction={onAction} images={undefined}>
-        <Hooks />
-      </NextRouterProvider>,
-    );
-    const router = getClientInternals().publicAppRouterInstance as {
-      push(href: string): void;
-    };
-    act(() => router.push("/items"));
-    expect(onAction).toHaveBeenCalledWith(
-      expect.objectContaining({
-        type: getClientInternals().ACTION_NAVIGATE,
+  describe("the router actions the provider reports", () => {
+    test("push reports a navigation of type push that scrolls", () => {
+      const { router, onRouterEvent } = renderRouter();
+      act(() => router.push("/items"));
+      expect(onRouterEvent).toHaveBeenCalledExactlyOnceWith({
+        kind: "navigate",
         url: new URL("/items", window.location.href),
-        navigateType: "push",
-      }),
-    );
+        type: "push",
+        scroll: true,
+      });
+    });
+
+    test("replace with scroll: false reports a navigation of type replace that does not scroll", () => {
+      const { router, onRouterEvent } = renderRouter();
+      act(() => router.replace("/items?page=2", { scroll: false }));
+      expect(onRouterEvent).toHaveBeenCalledExactlyOnceWith({
+        kind: "navigate",
+        url: new URL("/items?page=2", window.location.href),
+        type: "replace",
+        scroll: false,
+      });
+    });
+
+    test("refresh reports a refresh", () => {
+      const { router, onRouterEvent } = renderRouter();
+      act(() => router.refresh());
+      expect(onRouterEvent).toHaveBeenCalledExactlyOnceWith({ kind: "refresh" });
+    });
   });
 
   test("createMutableActionQueue throws on the second call in a process", () => {
     render(
-      <NextRouterProvider route={parseRoute({})} onAction={() => {}} images={undefined}>
+      <NextRouterProvider route={parseRoute({})} onRouterEvent={() => {}} images={undefined}>
         <Hooks />
       </NextRouterProvider>,
     );

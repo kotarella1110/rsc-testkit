@@ -20,12 +20,16 @@ const require = createRequire(import.meta.url);
 
 const g = globalThis as { [key: symbol]: unknown };
 
-export type RouterAction = {
+type RouterAction = {
   type: string;
   url?: URL;
   navigateType?: "push" | "replace";
   scrollBehavior?: number;
 };
+
+export type RouterEvent =
+  | { kind: "navigate"; url: URL; type: "push" | "replace"; scroll: boolean }
+  | { kind: "refresh" };
 
 type ActionQueue = {
   state: unknown;
@@ -84,6 +88,20 @@ function load(): ClientInternals {
 
 export function getClientInternals() {
   return (internals ??= load());
+}
+
+function toRouterEvent(action: RouterAction): RouterEvent | undefined {
+  const next = getClientInternals();
+  if (action.type === next.ACTION_REFRESH) return { kind: "refresh" };
+  if (action.type === next.ACTION_NAVIGATE && action.url) {
+    return {
+      kind: "navigate",
+      url: action.url,
+      type: action.navigateType ?? "push",
+      scroll: action.scrollBehavior !== next.NoScroll,
+    };
+  }
+  return undefined;
 }
 
 const QUEUE_KEY = globalKey("actionQueue");
@@ -196,12 +214,12 @@ function useHistoryLocation(initial: Location) {
 
 export function NextRouterProvider({
   route,
-  onAction,
+  onRouterEvent,
   images,
   children,
 }: {
   route: NextRoute;
-  onAction: (action: RouterAction) => void;
+  onRouterEvent: (event: RouterEvent) => void;
   // The images option of next.config. The Next.js bundler puts it in process.env.__NEXT_IMAGE_OPTS, but process.env cannot hold objects
   images: unknown;
   children?: ReactNode;
@@ -254,7 +272,8 @@ export function NextRouterProvider({
       createElement(RouterDispatch, {
         onAction: (action) => {
           if (action.type === next.ACTION_NAVIGATE) holdHistorySync();
-          onAction(action);
+          const event = toRouterEvent(action);
+          if (event) onRouterEvent(event);
         },
       }),
       content,
