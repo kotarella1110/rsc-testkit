@@ -1,9 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
+import { fc } from "@fast-check/vitest";
 import { afterEach, describe, expect, it } from "vitest";
 import { createApp, run, startModules } from "../../__tests__/helpers.ts";
 import type { RscTestkitOptions } from "../shared/types.ts";
 import { createModuleRunner } from "../unstable/moduleRunner.ts";
+import { readExports } from "./lazyBarrel.ts";
 
 const cleanups: (() => Promise<void> | void)[] = [];
 afterEach(async () => {
@@ -330,5 +332,91 @@ describe("the transform cache", () => {
     expect(started.modules.filesReading(app.file("packages/barrel/index.js"))).toEqual([
       app.file("page.ts"),
     ]);
+  });
+});
+
+type ExportForm = {
+  code: (index: number, name: string, imported: string) => string;
+  read: (
+    index: number,
+    name: string,
+    imported: string,
+  ) => { local?: string; reexport?: [string, unknown]; star?: string };
+};
+
+function moduleName(name: string) {
+  return /^[\p{ID_Start}$_][\p{ID_Continue}$]*$/u.test(name) ? name : JSON.stringify(name);
+}
+
+const EXPORT_FORMS: ExportForm[] = [
+  {
+    code: (index) => `export const v${index} = ${index};`,
+    read: (index) => ({ local: `v${index}` }),
+  },
+  {
+    code: (index, name) =>
+      `const v${index} = ${index};\nexport { v${index} as ${moduleName(name)} };`,
+    read: (_, name) => ({ local: name }),
+  },
+  {
+    code: (index, name, imported) =>
+      `export { ${moduleName(imported)} as ${moduleName(name)} } from "./m${index}.js";`,
+    read: (index, name, imported) => ({
+      reexport: [name, { source: `./m${index}.js`, imported }],
+    }),
+  },
+  {
+    code: (index, name, imported) =>
+      `import { ${moduleName(imported)} as v${index} } from "./m${index}.js";\nexport { v${index} as ${moduleName(name)} };`,
+    read: (index, name, imported) => ({
+      reexport: [name, { source: `./m${index}.js`, imported }],
+    }),
+  },
+  {
+    code: (index, name) => `export * as ${moduleName(name)} from "./m${index}.js";`,
+    read: (_, name) => ({ reexport: [name, "namespace"] }),
+  },
+  {
+    code: (index) => `export * from "./m${index}.js";`,
+    read: (index) => ({ star: `./m${index}.js` }),
+  },
+  {
+    code: (index) => `export type { T${index} } from "./m${index}.js";`,
+    read: () => ({}),
+  },
+];
+
+// Export names may be any IdentifierName or, since ES2022, any well-formed string. Names such as v0 are left to the
+// declarations, which would otherwise export a name twice
+const exportName = fc
+  .oneof(fc.stringMatching(/^[A-Za-z_$][\w$]{0,8}$/), fc.string({ minLength: 1, unit: "grapheme" }))
+  .filter((name) => !/^v\d+$/.test(name));
+
+describe("reading the exports of a barrel", () => {
+  it("finds each export of a module with where it comes from", () => {
+    const exports = fc.uniqueArray(
+      fc.tuple(exportName, fc.nat(EXPORT_FORMS.length - 1), exportName),
+      {
+        selector: ([name]) => name,
+        minLength: 1,
+        maxLength: 8,
+      },
+    );
+    fc.assert(
+      fc.property(exports, (generated) => {
+        const code = generated
+          .map(([name, form, imported], index) => EXPORT_FORMS[form].code(index, name, imported))
+          .join("\n");
+        const read = generated.map(([name, form, imported], index) =>
+          EXPORT_FORMS[form].read(index, name, imported),
+        );
+        expect(readExports(code, "/barrel/index.ts")).toEqual({
+          local: new Set(read.flatMap((entry) => (entry.local === undefined ? [] : [entry.local]))),
+          reexports: new Map(read.flatMap((entry) => (entry.reexport ? [entry.reexport] : []))),
+          stars: read.flatMap((entry) => (entry.star === undefined ? [] : [entry.star])),
+          boundary: false,
+        });
+      }),
+    );
   });
 });

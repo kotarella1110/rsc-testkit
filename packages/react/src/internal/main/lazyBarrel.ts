@@ -80,7 +80,7 @@ function languageOf(file: string) {
 }
 
 // Returns undefined for modules that are not ES modules (CommonJS, `export =`), whose exports cannot be read statically
-function readExports(code: string, file: string): ModuleExports | undefined {
+export function readExports(code: string, file: string): ModuleExports | undefined {
   let body: Node[];
   try {
     body = (parseAst(code, { lang: languageOf(file) }) as unknown as { body: Node[] }).body;

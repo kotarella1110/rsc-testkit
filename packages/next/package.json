@@ -51,6 +51,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
+    "@fast-check/vitest": "catalog:",
     "@rsc-testkit/react": "workspace:*",
     "@testing-library/dom": "catalog:",
     "@testing-library/jest-dom": "catalog:",
