@@ -13,6 +13,7 @@ import {
   type RouteParams,
   type SearchParams,
 } from "./route.ts";
+import { nextIsAtLeast } from "./__tests__/nextVersion.ts";
 import * as cacheExports from "./cache.ts";
 import { DEFINE_ENV_KEYS } from "./config.ts";
 import {
@@ -134,8 +135,10 @@ describe("Next.js internals", () => {
   });
 
   test("wraps every export of next/cache", () => {
+    // Added in Next.js 16.4. With 16.3 the wrapper exports them as undefined, as next/cache would
+    const addedLater = nextIsAtLeast("16.4.0") ? [] : ["navigation", "prefetch"];
     expect(Object.keys(cacheExports).toSorted()).toEqual(
-      Object.keys(require("next/cache")).toSorted(),
+      [...Object.keys(require("next/cache")), ...addedLater].toSorted(),
     );
   });
 
@@ -276,7 +279,8 @@ describe("Next.js internals", () => {
       "draftMode:",
       "rootParams:",
       "readRootParamNames:",
-      "pendingNestedCacheMetadata:",
+      // Added in Next.js 16.4.5. Earlier versions ignore the field
+      ...(nextIsAtLeast("16.4.5") ? ["pendingNestedCacheMetadata:"] : []),
     ])
       expect(wrapper).toContain(field);
   });

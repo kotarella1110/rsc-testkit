@@ -9,6 +9,7 @@ import {
   NextHttpError,
 } from "@rsc-testkit/next";
 import { afterLog } from "./__tests__/fixtures/afterLog.ts";
+import { nextIsAtLeast } from "./__tests__/nextVersion.ts";
 import { CookiePage } from "./__tests__/fixtures/CookiePage.tsx" with { env: "react-server" };
 
 afterEach(() => {
@@ -119,7 +120,9 @@ describe("re-rendering", () => {
 
   test("revalidatePath during render throws, as in Next.js", async () => {
     await expect(renderServer(<CookiePage mode="revalidate" />)).rejects.toThrow(
-      /revalidatePath\("\/items"\)` can't be called during render/,
+      nextIsAtLeast("16.4.0")
+        ? /revalidatePath\("\/items"\)` can't be called during render/
+        : /used "revalidatePath \/items" during render which is unsupported/,
     );
   });
 
