@@ -33,7 +33,7 @@ import {
   renderToReadableStream,
 } from "@vitejs/plugin-rsc/rsc";
 import { AsyncLocalStorage } from "node:async_hooks";
-import { runInUseCacheScope } from "./internals.ts";
+import { runInUseCacheScope } from "./internals/server/useCacheScope.ts";
 import { currentRequest, type NextCacheCall } from "./requests.ts";
 
 export type UseCacheFunction = {

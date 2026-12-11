@@ -2,12 +2,12 @@ import { afterEach, expect, inject } from "vitest";
 import type { RscPhase, RenderControls } from "@rsc-testkit/react/adapter";
 import { digestOf } from "./digest.ts";
 import { createElement, type ReactNode } from "react";
+import { installNextClientResolution } from "./internals/client/resolution.ts";
 import {
   getClientInternals,
-  installNextClientResolution,
   NextRouterProvider,
   type RouterAction,
-} from "./clientInternals.ts";
+} from "./internals/client/router.ts";
 import {
   createHttpError,
   createRedirectError,
@@ -15,7 +15,7 @@ import {
   type NextRedirectError,
 } from "./errors.ts";
 import { CONFIG_KEY, type NextTestConfig } from "./config.ts";
-import { installAsyncLocalStorage } from "./internals.ts";
+import { installAsyncLocalStorage } from "./internals/shared/asyncLocalStorage.ts";
 import { addNavigation, clearNextNavigations, toNavigationUrl } from "./navigations.ts";
 import { clearNextRequests } from "./requests.ts";
 import { applyNextConfig, getNextConfig } from "./runtimeConfig.ts";

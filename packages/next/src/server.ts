@@ -1,15 +1,14 @@
 import type { ActionResult, RscCall } from "@rsc-testkit/react/adapter";
 import { PACKAGE_NAME } from "./constants.ts";
 import {
-  clearIncrementalCache,
-  createRequestScope,
-  type NextRequestScope,
-  installAsyncLocalStorage,
   parseCookieHeader,
   parseSetCookies,
   serializeCookies,
   type ResponseCookie,
-} from "./internals.ts";
+} from "./internals/server/cookies.ts";
+import { clearIncrementalCache } from "./internals/server/incrementalCache.ts";
+import { createRequestScope, type NextRequestScope } from "./internals/server/requestScope.ts";
+import { installAsyncLocalStorage } from "./internals/shared/asyncLocalStorage.ts";
 import { addRequest, currentRequest, runInRequest, type NextRequestRecord } from "./requests.ts";
 import { getNextConfig } from "./runtimeConfig.ts";
 import { parseRoute } from "./route.ts";

@@ -1,4 +1,4 @@
-import { createRequire, registerHooks } from "node:module";
+import { createRequire } from "node:module";
 import {
   createElement,
   Fragment,
@@ -10,35 +10,15 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { globalKey } from "./constants.ts";
-import { rootTree, type NextRoute } from "./route.ts";
-
-// Everything on the test side that relies on unexported internals of Next.js (router Contexts, the action queue, router action shapes) lives here.
-// test/clientInternals.test.tsx fails when an upgrade of Next.js changes them
+import { globalKey } from "../../constants.ts";
+import { rootTree, type NextRoute } from "../../route.ts";
+import { installNextClientResolution } from "./resolution.ts";
 
 // Load the CommonJS next/dist through Node, as Vitest does, to share the instances that next/navigation in the app's Client Components uses.
 // The ESM copies (next/dist/esm) have their own Contexts
 const require = createRequire(import.meta.url);
 
 const g = globalThis as { [key: symbol]: unknown };
-const HOOKS_KEY = globalKey("clientResolution");
-
-// The Next.js bundler replaces react-server-dom-webpack used by the Next.js client code with the copy in next/dist/compiled.
-// Loaded through Node there is no such replacement, and next/link and the router modules fail to load
-export function installNextClientResolution() {
-  if (g[HOOKS_KEY]) return;
-  g[HOOKS_KEY] = true;
-  registerHooks({
-    resolve(specifier, context, nextResolve) {
-      if (
-        specifier.startsWith("react-server-dom-webpack/") &&
-        context.parentURL?.includes("/node_modules/next/dist/")
-      )
-        return nextResolve(`next/dist/compiled/${specifier}`, context);
-      return nextResolve(specifier, context);
-    },
-  });
-}
 
 export type RouterAction = {
   type: string;

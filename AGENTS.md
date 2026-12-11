@@ -31,7 +31,7 @@ pnpm check-upstream --latest
 - Use Conventional Commits. Add a changeset (`pnpm changeset`) for changes users can notice
 - When you change a `README.md`, change its `README.ja.md` in the same commit ([READMEs](./CONTRIBUTING.md#readmes))
 - Put tests next to the source file. The file name picks the Vitest project ([Layout](./CONTRIBUTING.md#layout))
-- Code that relies on internals of Vite, Vitest, `@vitejs/plugin-rsc` or Next.js goes in `packages/react/src/internal/unstable` or the internals files of `packages/next`, with a test that fails when the internal changes
+- Code that relies on internals of Vite, Vitest, `@vitejs/plugin-rsc` or Next.js goes in `packages/react/src/internal/unstable` or `packages/next/src/internals`, with a test that fails when the internal changes
 - Do not leave tarball URLs in `pnpm-lock.yaml`; run `pnpm check-supply-chain --fix` after adding a dependency
 
 ## Before finishing a change

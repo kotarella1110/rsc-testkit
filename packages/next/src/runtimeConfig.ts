@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import type { NextTestConfig } from "./config.ts";
 import { globalKey, PACKAGE_NAME } from "./constants.ts";
-import type { RequestConfig } from "./internals.ts";
+import type { RequestConfig } from "./internals/server/requestScope.ts";
 
 type RuntimeConfig = NextTestConfig & Pick<RequestConfig, "previewProps">;
 

@@ -1,8 +1,8 @@
 import { PACKAGE_NAME } from "./constants.ts";
-import { nextRouteUtils } from "./internals.ts";
+import { nextRouteUtils } from "./internals/shared/routeMatching.ts";
 
 // Same shapes as ParamValue and SearchParams in next/dist/server/request. Written out so the published declarations
-// do not import Next.js internals; src/internals.test.ts checks that they stay equal
+// do not import Next.js internals; src/route.types.test.ts checks that they stay equal
 export type ParamValue = string | string[] | undefined;
 export type SearchParams = { [key: string]: string | string[] | undefined };
 export type RouteParams = Record<string, ParamValue>;

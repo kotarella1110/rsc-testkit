@@ -7,7 +7,7 @@ By participating you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md). 
 ## Before you start
 
 - For anything larger than a small fix, open an issue first so we can agree on the approach.
-- The packages rely on unexported internals of Vite, Vitest, `@vitejs/plugin-rsc` and Next.js (see `src/internal/unstable` and `packages/next/src/internals.ts`). When an upgrade breaks them, the upstream tests name the file to review; include their output in the issue.
+- The packages rely on unexported internals of Vite, Vitest, `@vitejs/plugin-rsc` and Next.js (see `src/internal/unstable` and `packages/next/src/internals`). When an upgrade breaks them, the upstream tests name the file to review; include their output in the issue.
 
 ## Setup
 
@@ -84,9 +84,9 @@ To profile renders, run Vitest with `RSC_TESTKIT_PROFILE=<file>`. It writes the 
 
 Tests named `*.cache-components.test.tsx` run with a next.config that turns on `cacheComponents`, and tests named `*.no-lazy-barrel.test.tsx` run with `server.lazyBarrel: false`; the others run with the app in `src/__tests__/app`.
 
-Code relying on unexported internals of Next.js is collected in `src/internals.ts` (server side and main process) and `src/clientInternals.ts` (test side). `src/internals.test.ts` and `src/clientInternals.test.tsx` fail when a Next.js upgrade changes them. `src/publicApi.test.ts` fails when Next.js adds a public API; classify it and update the tables in `docs/next/api-support.md`. `next/cache` is wrapped by listing its exports to record arguments, so `src/internals.test.ts` fails when Next.js adds an export.
+Code relying on unexported internals of Next.js is collected in `src/internals`, split by where the code runs: `server` (request stores, the cookie implementation, the incremental cache and the `"use cache"` scope), `main` (Vitest's main process: next.config, the App Router aliases and the AsyncLocalStorage modules of Next.js 16.3), `client` (the test side: router Contexts, the action queue and the resolution of react-server-dom-webpack to the copy in Next.js) and `shared` (used on both sides: route matching and installing AsyncLocalStorage before Next.js reads it). The tests in `src/internals` fail when a Next.js upgrade changes the internals the code there uses, and `src/internalsBoundary.test.ts` fails when a source file outside `src/internals` loads `next/dist`. `src/publicApi.test.ts` fails when Next.js adds a public API; classify it and update the tables in `docs/next/api-support.md`. `next/cache` is wrapped by listing its exports to record arguments, so `src/cache.exports.test.ts` fails when Next.js adds an export.
 
-When you rely on another internal of Vite, Vitest, plugin-rsc or Next.js, put it in `src/internal/unstable` or the internals files and add a test that fails when it changes.
+When you rely on another internal of Vite, Vitest, plugin-rsc or Next.js, put it in `src/internal/unstable` or `packages/next/src/internals` and add a test that fails when it changes.
 
 ## Scheduled runs
 
