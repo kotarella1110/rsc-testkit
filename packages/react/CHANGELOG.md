@@ -1,5 +1,13 @@
 # @rsc-testkit/react
 
+## 0.1.3
+
+### Patch Changes
+
+- [#21](https://github.com/kotarella1110/rsc-testkit/pull/21) [`971a620`](https://github.com/kotarella1110/rsc-testkit/commit/971a6209ac5381d4330b07a50c474553637c4d9d) Thanks [@kotarella1110](https://github.com/kotarella1110)! - Add `server.lazyBarrel`, the same idea as the "lazy barrel" of Rspack and Rolldown. When a barrel file is declared free of side effects by the `sideEffects` field of its `package.json`, the modules it re-exports that an import does not use are not loaded or evaluated on the server side, as in Next.js. A hook module that calls `createContext()` at the top level no longer fails a Server Component that only imports a helper from the same barrel. It is off unless an adapter turns it on, and `server.lazyBarrel` overrides the adapter. The transform cache now also checks the files read for it, so a barrel changed in a linked workspace package transforms its importers again.
+
+- [#27](https://github.com/kotarella1110/rsc-testkit/pull/27) [`d61160c`](https://github.com/kotarella1110/rsc-testkit/commit/d61160ce4aa74804cdd972054f7fd2caebda94d8) Thanks [@kotarella1110](https://github.com/kotarella1110)! - When the installed `@vitejs/plugin-rsc` no longer exposes the internal that resolves Server Action reference keys, fail with an error that names the plugin-rsc version, instead of a bare `TypeError`.
+
 ## 0.1.2
 
 ### Patch Changes
