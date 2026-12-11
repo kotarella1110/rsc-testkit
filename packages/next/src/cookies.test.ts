@@ -2,8 +2,7 @@ import { fc } from "@fast-check/vitest";
 import { describe, expect, test } from "vitest";
 import { parseCookieHeader, parseSetCookies, serializeCookies } from "./cookies.ts";
 
-// Fails when an upgrade of Next.js changes the internals the adapter relies on
-describe("Next.js internals", () => {
+describe("cookies", () => {
   test("serializes and parses cookies with Next's encoding", () => {
     const header = serializeCookies(new Map([["a b", "c d;e"]]));
     expect(parseCookieHeader(header)).toEqual([["a b", "c d;e"]]);

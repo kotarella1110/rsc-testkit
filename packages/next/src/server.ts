@@ -5,7 +5,7 @@ import {
   parseSetCookies,
   serializeCookies,
   type ResponseCookie,
-} from "./internals/server/cookies.ts";
+} from "./cookies.ts";
 import { clearIncrementalCache } from "./internals/server/incrementalCache.ts";
 import { createRequestScope, type NextRequestScope } from "./internals/server/requestScope.ts";
 import { installAsyncLocalStorage } from "./internals/shared/asyncLocalStorage.ts";

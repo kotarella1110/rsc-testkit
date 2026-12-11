@@ -8,7 +8,7 @@ export {
   type NextRequestRecord,
   type NextCacheCall,
 } from "./requests.ts";
-export type { ResponseCookie } from "./internals/server/cookies.ts";
+export type { ResponseCookie } from "./cookies.ts";
 export type { NextCacheLife } from "./internals/server/useCacheScope.ts";
 export {
   routeRequest,

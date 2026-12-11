@@ -1,6 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createRequire } from "node:module";
-import type { ResponseCookie } from "next/dist/compiled/@edge-runtime/cookies";
 import { PACKAGE_NAME } from "../../constants.ts";
 import { installAsyncLocalStorage } from "../shared/asyncLocalStorage.ts";
 
@@ -14,11 +13,6 @@ type Internals = {
   actionAsyncStorage: AsyncLocalStorage<object>;
   createWorkStore: (context: object) => WorkStore;
   createRequestStore: (inputs: object) => RequestStore;
-  RequestCookies: new (headers: Headers) => {
-    set(name: string, value: string): void;
-    getAll(): { name: string; value: string }[];
-  };
-  ResponseCookies: new (headers: Headers) => { getAll(): ResponseCookie[] };
   ActionDidNotRevalidate: number;
   synchronizeMutableCookies: (requestStore: RequestStore) => void;
   executeRevalidates: (workStore: WorkStore) => Promise<void> | false;
@@ -35,7 +29,6 @@ let internals: Internals | undefined;
 
 function load(): Internals {
   installAsyncLocalStorage();
-  const cookies = require("next/dist/compiled/@edge-runtime/cookies");
   const loaded: Internals = {
     workAsyncStorage: require("next/dist/server/app-render/work-async-storage.external")
       .workAsyncStorage,
@@ -45,8 +38,6 @@ function load(): Internals {
       .actionAsyncStorage,
     createWorkStore: require("next/dist/server/async-storage/work-store").createWorkStore,
     createRequestStore: require("next/dist/server/async-storage/request-store").createRequestStore,
-    RequestCookies: cookies.RequestCookies,
-    ResponseCookies: cookies.ResponseCookies,
     ActionDidNotRevalidate: require("next/dist/shared/lib/action-revalidation-kind")
       .ActionDidNotRevalidate,
     synchronizeMutableCookies: require("next/dist/server/async-storage/request-store")

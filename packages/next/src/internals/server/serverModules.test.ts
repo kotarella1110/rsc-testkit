@@ -21,8 +21,6 @@ describe("Next.js internals", () => {
       actionAsyncStorage: "AsyncLocalStorage",
       createWorkStore: "function",
       createRequestStore: "function",
-      RequestCookies: "class",
-      ResponseCookies: "class",
       ActionDidNotRevalidate: "number",
       synchronizeMutableCookies: "function",
       executeRevalidates: "function",
