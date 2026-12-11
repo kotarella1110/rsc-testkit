@@ -1,5 +1,13 @@
 # @rsc-testkit/next
 
+## 0.1.3
+
+### Patch Changes
+
+- [#22](https://github.com/kotarella1110/rsc-testkit/pull/22) [`01323da`](https://github.com/kotarella1110/rsc-testkit/commit/01323daac706c81d4cffc603e7a3bacecda7f880) Thanks [@kotarella1110](https://github.com/kotarella1110)! - `nextAdapter()` turns on `server.lazyBarrel` by default, so the server side does not load or evaluate the modules of a barrel file free of side effects that an import does not use, as Next.js does in `next dev` and `next build`. Turn it off with `rscTestkit({ server: { lazyBarrel: false } })`.
+- Updated dependencies [[`971a620`](https://github.com/kotarella1110/rsc-testkit/commit/971a6209ac5381d4330b07a50c474553637c4d9d), [`d61160c`](https://github.com/kotarella1110/rsc-testkit/commit/d61160ce4aa74804cdd972054f7fd2caebda94d8)]:
+  - @rsc-testkit/react@0.1.3
+
 ## 0.1.2
 
 ### Patch Changes
