@@ -36,4 +36,4 @@ pnpm check-upstream --latest
 
 ## Before finishing a change
 
-Run `vp check`, `pnpm build`, `pnpm test`, `pnpm check-readmes` and `pnpm check-supply-chain`. For changes to the public API or the package contents, also run `pnpm check-consumer`. For changes in the upstream internals, also run `pnpm check-upstream --latest` and `--min`.
+Run `vp check`, `pnpm build`, `pnpm test`, `pnpm check-readmes` and `pnpm check-supply-chain`. For changes to the public API or the package contents, also run `pnpm check-consumer`. For changes in the upstream internals, also run `pnpm check-upstream --latest` and `--min`, and for the internals of Next.js `pnpm check-upstream --next min` and `--next max`.

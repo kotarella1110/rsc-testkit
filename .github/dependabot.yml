@@ -22,7 +22,7 @@ updates:
       prefix: chore
       include: scope
     ignore:
-      # The Next.js adapter supports ~16.4 only, and plugin-rsc 0.x minors can break the internals the
+      # The Next.js adapter supports the Next.js minors in its peer range only, and plugin-rsc 0.x minors can break the internals the
       # packages rely on. Moving to them is a decision about the peer ranges, made by hand after check-upstream
       - dependency-name: next
         update-types: [version-update:semver-major, version-update:semver-minor]
@@ -34,7 +34,7 @@ updates:
         update-types: [version-update:semver-major]
     groups:
       # Everything except the upstream packages that src/internal/unstable relies on. Those get a pull request
-      # each, so a failing CI run names the package; check-upstream already runs the latest of them weekly
+      # each, so a failing CI run names the package; check-upstream already runs the latest of them twice a week
       dev-dependencies:
         dependency-type: development
         update-types: [minor, patch]
