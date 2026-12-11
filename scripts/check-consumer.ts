@@ -15,8 +15,9 @@ import {
   writeJson,
 } from "./lib/tempProject.ts";
 
-const USAGE = `Packs the packages, installs the tarballs into a temporary project outside the workspace,
-and runs the tests that only use the public entry points against the installed dist.
+const USAGE = `Checks that the built declarations do not import next/dist, packs the packages, installs the tarballs
+into a temporary project outside the workspace, and runs the tests that only use the public entry points against
+the installed dist.
 
 Usage: node scripts/check-consumer.ts [options]
 
@@ -272,7 +273,29 @@ function pack(name: PackageName, destination: string) {
   return path.join(destination, `rsc-testkit-${name}-${version}.tgz`);
 }
 
+// next/dist is not an API of Next.js, so a published declaration importing it breaks type checks with skipLibCheck: false
+// once Next.js moves the file
+function assertNoNextDistInDeclarations(name: PackageName) {
+  const dist = path.join(packageDir(name), "dist");
+  const references = fs
+    .readdirSync(dist, { recursive: true, encoding: "utf8" })
+    .filter((file) => file.endsWith(".d.ts"))
+    .flatMap((file) =>
+      fs
+        .readFileSync(path.join(dist, file), "utf8")
+        .split("\n")
+        .flatMap((text, index) =>
+          /\bnext\/dist\b/.test(text) ? [`dist/${file}:${index + 1} ${text.trim()}`] : [],
+        ),
+    );
+  if (references.length > 0)
+    throw new Error(
+      `The declarations of @rsc-testkit/${name} reference next/dist:\n${references.join("\n")}`,
+    );
+}
+
 if (!args["skip-build"]) runOrThrow("pnpm", ["-r", "build"]);
+for (const name of PACKAGES) assertNoNextDistInDeclarations(name);
 const root = createTempDir("rsc-testkit-consumer");
 console.log(`Consumer project: ${root}`);
 let status = 1;
