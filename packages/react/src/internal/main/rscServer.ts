@@ -10,6 +10,8 @@ import {
 import { PLUGIN_NAME, RSC_ENTRY } from "../shared/constants.ts";
 import type { RscServerBase, RscTestkitOptions } from "../shared/types.ts";
 import { combineAdapters } from "./adapters.ts";
+import { lazyBarrelPlugin } from "./lazyBarrel.ts";
+import { TRANSFORM_DEPENDENCIES_PLUGIN, TransformDependencies } from "./transformDependencies.ts";
 
 const JSX_KEYS = [
   "runtime",
@@ -94,6 +96,8 @@ export function createRscServer(
   cacheName = PLUGIN_NAME,
 ) {
   const adapters = combineAdapters(options.adapters ?? []);
+  const dependencies = new TransformDependencies();
+  const lazyBarrel = options.server?.lazyBarrel ?? adapters.lazyBarrel;
   const config: InlineConfig = {
     configFile: false,
     root: base.root,
@@ -117,6 +121,9 @@ export function createRscServer(
         rscCssTransform: false,
         entries: { rsc: RSC_ENTRY },
       }),
+      { name: TRANSFORM_DEPENDENCIES_PLUGIN, api: { dependencies } },
+      // After plugin-rsc, so "use client" modules are already replaced by their references
+      ...(lazyBarrel ? [lazyBarrelPlugin(dependencies)] : []),
       ...(options.server?.plugins?.() ?? []),
       ...adapters.serverPlugins(),
     ],

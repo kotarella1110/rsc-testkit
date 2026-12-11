@@ -26,5 +26,6 @@ export function combineAdapters(adapters: RscAdapter[]) {
     clientSetups: adapters.flatMap((adapter) => adapter.client?.setup ?? []),
     clientPlugins: () => adapters.flatMap((adapter) => adapter.client?.plugins?.() ?? []),
     serverPlugins: () => adapters.flatMap((adapter) => adapter.server?.plugins?.() ?? []),
+    lazyBarrel: adapters.some((adapter) => adapter.server?.lazyBarrel === true),
   };
 }

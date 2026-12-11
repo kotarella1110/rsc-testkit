@@ -10,6 +10,7 @@ import { InvalidationLog } from "./invalidationLog.ts";
 import { Prefetcher } from "./prefetcher.ts";
 import { createRscServer } from "./rscServer.ts";
 import { TransformCache, type CacheOptions } from "./transformCache.ts";
+import { transformDependencies } from "./transformDependencies.ts";
 
 export type RscModulesConfig = {
   base: RscServerBase;
@@ -115,6 +116,18 @@ export class RscModules {
   invalidateFile(file: string) {
     const graph = this.environment.moduleGraph;
     for (const mod of graph.getModulesByFile(file) ?? []) graph.invalidateModule(mod);
+    // Their transform output depends on the file without importing it (imports rewritten past a barrel)
+    for (const id of transformDependencies(this.environment)?.fileChanged(file) ?? []) {
+      const mod = graph.getModuleById(id);
+      if (mod) graph.invalidateModule(mod);
+    }
+  }
+
+  // Files of the modules whose transform read the file, which tests evaluate instead of the file itself
+  filesReading(file: string) {
+    return (transformDependencies(this.environment)?.modulesReading(file) ?? []).map((id) =>
+      id.replace(/[?#].*$/, ""),
+    );
   }
 
   idle() {

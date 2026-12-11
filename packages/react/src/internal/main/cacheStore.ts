@@ -3,10 +3,13 @@ import fs from "node:fs";
 import path from "node:path";
 import type { TransformResult } from "vite";
 
-export const ENTRY_FORMAT_VERSION = 1;
+export const ENTRY_FORMAT_VERSION = 2;
 const META_FILE = "_meta.json";
 
 export type ResolveRecord = [source: string, importer: string, id: string | null];
+
+// A file the transform read besides the module, with the hash of its contents (null when it was missing)
+export type FileRecord = [file: string, hash: string | null];
 
 export type CacheEntry = {
   version: number;
@@ -20,6 +23,7 @@ export type CacheEntry = {
   dynamicDeps: string[] | undefined;
   ssr: boolean | undefined;
   resolves: ResolveRecord[];
+  files: FileRecord[];
 };
 
 function temporaryPath(target: string) {
@@ -91,7 +95,8 @@ export class CacheStore {
       entry.key !== key ||
       entry.id !== id ||
       typeof entry.code !== "string" ||
-      !Array.isArray(entry.resolves)
+      !Array.isArray(entry.resolves) ||
+      !Array.isArray(entry.files)
     ) {
       await fs.promises.rm(file, { force: true });
       return undefined;

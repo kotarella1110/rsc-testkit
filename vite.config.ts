@@ -35,6 +35,7 @@ export default defineConfig({
         files: [
           "packages/react/src/internal/main/clientTransforms.ts",
           "packages/react/src/internal/main/rscServer.ts",
+          "packages/react/src/internal/main/lazyBarrel.ts",
           "packages/next/src/plugin.ts",
           "packages/react/src/__tests__/helpers.ts",
           "packages/react/src/__tests__/vitest.node-modules.config.mts",

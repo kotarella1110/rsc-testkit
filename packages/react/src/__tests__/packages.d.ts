@@ -13,3 +13,8 @@ declare module "fake-client-ui" {
 declare module "fake-client-lib" {
   export function Counter(): import("react").ReactNode;
 }
+
+declare module "fake-barrel" {
+  export function helper(): string;
+  export function useHook(): unknown;
+}

@@ -43,6 +43,7 @@ export function adapterKey(adapters: RscAdapter[]) {
     adapters.map((adapter) => ({
       name: adapter.name,
       serverModules: adapter.server?.modules,
+      lazyBarrel: adapter.server?.lazyBarrel,
       serverSetup: adapter.server?.setup,
       clientSetup: adapter.client?.setup,
     })),
@@ -54,7 +55,12 @@ export function cacheKey(options: RscTestkitOptions, configFileContents: string[
   const server = options.server ?? {};
   return stringifyConfig({
     adapters: adapterKey(options.adapters ?? []),
-    server: { plugins: server.plugins, resolve: server.resolve, define: server.define },
+    server: {
+      plugins: server.plugins,
+      resolve: server.resolve,
+      define: server.define,
+      lazyBarrel: server.lazyBarrel,
+    },
     configFiles: configFileContents,
   });
 }

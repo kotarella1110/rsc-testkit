@@ -37,6 +37,7 @@ type Handlers = {
 export class RscRelay {
   readonly socketPath: string;
   private modules: Promise<RscModules> | undefined;
+  private started: RscModules | undefined;
   private listener: net.Server | undefined;
   private readonly sockets = new Set<net.Socket>();
   private readonly dependencies = new Map<string, Set<string>>();
@@ -88,7 +89,7 @@ export class RscRelay {
           `[${PACKAGE_NAME}] The rsc server is already closed. Restart Vitest if this happens outside of shutdown.`,
         ),
       );
-    this.modules ??= RscModules.create(this.config);
+    this.modules ??= RscModules.create(this.config).then((modules) => (this.started = modules));
     return this.modules;
   }
 
@@ -122,8 +123,9 @@ export class RscRelay {
   }
 
   testFilesUsing(file: string) {
+    const used = [file, ...(this.started?.filesReading(file) ?? [])];
     return [...this.dependencies].flatMap(([testFile, files]) =>
-      files.has(file) ? [testFile] : [],
+      used.some((candidate) => files.has(candidate)) ? [testFile] : [],
     );
   }
 
