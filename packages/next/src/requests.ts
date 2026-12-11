@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { globalKey } from "./constants.ts";
-import type { NextCacheLife, ResponseCookie } from "./internals.ts";
+import type { ResponseCookie } from "./internals/server/cookies.ts";
+import type { NextCacheLife } from "./internals/server/useCacheScope.ts";
 
 export interface NextRequestRecord {
   phase: "render" | "action";

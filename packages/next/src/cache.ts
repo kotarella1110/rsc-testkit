@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 import { currentRequest } from "./requests.ts";
 
 // Wraps next/cache so tests can see the arguments of each call.
-// next/cache is CommonJS without static export names, so the names are listed. test/internals.test.ts fails when Next.js adds one
+// next/cache is CommonJS without static export names, so the names are listed. src/cache.exports.test.ts fails when Next.js adds one
 const nextCache = createRequire(import.meta.url)("next/cache") as typeof import("next/cache");
 
 export const {

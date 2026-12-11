@@ -3,11 +3,8 @@ import type { RscAdapter } from "@rsc-testkit/react/adapter";
 import "./augment.ts";
 import { provideNextConfig } from "./config.ts";
 import { FS_NAME, modulePath } from "./constants.ts";
-import {
-  appRouterAliases,
-  ESM_COPY_TO_CJS,
-  sharedAsyncStorageInstanceModule,
-} from "./internals.ts";
+import { appRouterAliases, ESM_COPY_TO_CJS } from "./internals/main/appRouterAliases.ts";
+import { sharedAsyncStorageInstanceModule } from "./internals/main/asyncStorageInstances.ts";
 import { useCacheOnServer } from "./useCachePlugin.ts";
 
 // plugin-rsc only keeps next non-external when next is a dependency in the package.json of cwd. Always keep it non-external so both cases behave the same.

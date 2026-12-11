@@ -1,6 +1,6 @@
 import type { Plugin } from "vite";
 import { FS_NAME } from "./constants.ts";
-import { loadNextConfig, nextDefineEnv } from "./internals.ts";
+import { loadNextConfig, nextDefineEnv } from "./internals/main/loadConfig.ts";
 
 // The process.env.* values the Next.js bundler inlines that are equal on the test side and the rsc side and do not depend on the dev server or the bundler.
 // Taking all of them would turn on branches that expect Turbopack or the dev server (HMR, devtools)

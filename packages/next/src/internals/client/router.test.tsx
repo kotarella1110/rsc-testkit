@@ -5,10 +5,9 @@ import { act, render, screen } from "@testing-library/react";
 import { usePathname, useRouter, useSelectedLayoutSegments } from "next/navigation";
 import { useOffline } from "next/offline";
 import { dispatchOfflineChange } from "next/dist/client/components/use-offline";
-import { getClientInternals, NextRouterProvider, type RouterAction } from "./clientInternals.ts";
-import { parseRoute } from "./route.ts";
+import { getClientInternals, NextRouterProvider, type RouterAction } from "./router.ts";
+import { parseRoute } from "../../route.ts";
 
-// Fails when an upgrade of Next.js changes the internals the adapter relies on in the test side
 function Hooks() {
   useRouter();
   return (
@@ -22,6 +21,7 @@ function OfflineStatus() {
   return <p>offline: {String(useOffline())}</p>;
 }
 
+// Fails when an upgrade of Next.js changes the internals the adapter relies on in the test side
 describe("Next.js client internals", () => {
   test("useOffline reads Next's OfflineProvider, which the provider adds with experimental.useOffline", () => {
     render(
