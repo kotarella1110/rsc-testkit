@@ -165,9 +165,6 @@ importers:
       '@vitejs/plugin-react':
         specifier: 'catalog:'
         version: 6.3.1(vite@8.4.1(@types/node@26.6.11)(yaml@2.9.1))
-      '@vitejs/plugin-rsc':
-        specifier: 'catalog:'
-        version: 0.5.41(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.1(@types/node@26.6.11)(yaml@2.9.1))
       jsdom:
         specifier: 'catalog:'
         version: 31.0.1
@@ -243,6 +240,10 @@ importers:
         version: 5.1.2(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1)(msw@3.0.10(@types/node@26.6.11)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.11)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.11)(yaml@2.9.1))
 
   packages/next:
+    dependencies:
+      '@vitejs/plugin-rsc':
+        specifier: 0.5.41
+        version: 0.5.41(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.1(@types/node@26.6.11)(yaml@2.9.1))
     devDependencies:
       '@fast-check/vitest':
         specifier: 'catalog:'
@@ -274,9 +275,6 @@ importers:
       '@vitejs/plugin-react':
         specifier: 'catalog:'
         version: 6.3.1(vite@8.4.1(@types/node@26.6.11)(yaml@2.9.1))
-      '@vitejs/plugin-rsc':
-        specifier: 'catalog:'
-        version: 0.5.41(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.1(@types/node@26.6.11)(yaml@2.9.1))
       jsdom:
         specifier: 'catalog:'
         version: 31.0.1
@@ -306,6 +304,10 @@ importers:
         version: 5.1.2(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1)(msw@3.0.10(@types/node@26.6.11)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.11)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.11)(yaml@2.9.1))
 
   packages/react:
+    dependencies:
+      '@vitejs/plugin-rsc':
+        specifier: 0.5.41
+        version: 0.5.41(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.1(@types/node@26.6.11)(yaml@2.9.1))
     devDependencies:
       '@fast-check/vitest':
         specifier: 'catalog:'
@@ -334,9 +336,6 @@ importers:
       '@vitejs/plugin-react':
         specifier: 'catalog:'
         version: 6.3.1(vite@8.4.1(@types/node@26.6.11)(yaml@2.9.1))
-      '@vitejs/plugin-rsc':
-        specifier: 'catalog:'
-        version: 0.5.41(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.1(@types/node@26.6.11)(yaml@2.9.1))
       jsdom:
         specifier: 'catalog:'
         version: 31.0.1

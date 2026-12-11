@@ -24,6 +24,8 @@ Usage: node scripts/check-consumer.ts [options]
   --vite-plus <ver>            install into a project laid out the way vp migrate leaves it and run vp test
   --no-override                with --vite-plus, keep upstream vite instead of the vite-plus core build
   --vite-plus-vitest <ver>     with --vite-plus, install this vitest instead of the bundled one
+  --app-plugin-rsc <ver>       also install @vitejs/plugin-rsc <ver> in the project, as a Vite RSC app would, next to
+                               the copy the packages depend on
   --keep                       keep the temporary project
   --help                       show this message`;
 
@@ -33,6 +35,7 @@ const { values: args } = parseArgs({
     "skip-build": { type: "boolean" },
     "vite-plus": { type: "string" },
     "vite-plus-vitest": { type: "string" },
+    "app-plugin-rsc": { type: "string" },
     "no-override": { type: "boolean" },
     help: { type: "boolean" },
   },
@@ -157,6 +160,7 @@ function createConsumer(root: string, tarballs: Tarballs) {
     type: "module",
     devDependencies: {
       ...devDependencies,
+      ...(args["app-plugin-rsc"] ? { "@vitejs/plugin-rsc": args["app-plugin-rsc"] } : {}),
       "@rsc-testkit/react": `file:${tarballs.react}`,
       "@rsc-testkit/next": `file:${tarballs.next}`,
     },
@@ -208,7 +212,6 @@ function createVitePlusConsumer(root: string, tarballs: Tarballs, version: strin
     "@testing-library/react",
     "@testing-library/user-event",
     "@vitejs/plugin-react",
-    "@vitejs/plugin-rsc",
     "jsdom",
     "react",
     "react-dom",
@@ -280,10 +283,24 @@ try {
   if (args["vite-plus"]) createVitePlusConsumer(root, tarballs, args["vite-plus"]);
   else createConsumer(root, tarballs);
   runOrThrow("pnpm", ["install", "--ignore-workspace", "--no-frozen-lockfile"], { cwd: root });
+  const ownCopies = new Set<string>();
   for (const name of args["vite-plus"] ? ["react"] : PACKAGES) {
     const installed = fs.realpathSync(path.join(root, "node_modules/@rsc-testkit", name));
     if (!installed.includes(`${path.sep}node_modules${path.sep}`))
       throw new Error(`@rsc-testkit/${name} is not installed from the tarball: ${installed}`);
+    ownCopies.add(fs.realpathSync(path.join(installed, "../../@vitejs/plugin-rsc")));
+  }
+  // The packages must share one copy of plugin-rsc, and with --app-plugin-rsc it must not be the project's
+  if (ownCopies.size !== 1)
+    throw new Error(
+      `The packages depend on different copies of plugin-rsc: ${[...ownCopies].join(", ")}`,
+    );
+  if (args["app-plugin-rsc"]) {
+    const appCopy = path.join(root, "node_modules/@vitejs/plugin-rsc");
+    const appVersion = installedVersion("@vitejs/plugin-rsc", root);
+    if (ownCopies.has(fs.realpathSync(appCopy)) || appVersion !== args["app-plugin-rsc"])
+      throw new Error(`The project does not have its own plugin-rsc ${args["app-plugin-rsc"]}`);
+    console.log(`plugin-rsc: ${appVersion} for the project, ${[...ownCopies][0]} for rsc-testkit`);
   }
   status = run("pnpm", ["exec", ...(args["vite-plus"] ? ["vp", "test"] : ["vitest"]), "run"], {
     cwd: root,

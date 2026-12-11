@@ -18,19 +18,21 @@ import {
 } from "./lib/tempProject.ts";
 
 const SWAPPED = ["vite", "vitest", "@vitejs/plugin-rsc"];
-// The bundled react-server-dom of plugin-rsc sets the lowest React that works, so --min checks it too
-const SWAPPED_BY_MIN = [...SWAPPED, "react", "react-dom"];
+// plugin-rsc is a dependency pinned by the packages, not a peer. The react-server-dom it bundles sets the lowest React
+// that works, so --min checks react and react-dom too
+const SWAPPED_BY_MIN = ["vite", "vitest", "react", "react-dom"];
+const REPORTED = [...SWAPPED, "react", "react-dom"];
 const USAGE = `Runs the tests of @rsc-testkit/react in a temporary project with other versions of vite, vitest and
 @vitejs/plugin-rsc. Every other dependency stays at the version the workspace installed.
 
 With --next, also runs the tests of @rsc-testkit/next and examples/next in a temporary copy of the workspace, with
-that next and the other versions chosen here set in its catalog.
+that next and the other versions chosen here set in its catalog, or in the dependencies of the packages that pin them.
 
 Usage: node scripts/check-upstream.ts [options]
 
   --latest              the latest published versions
-  --min                 the lowest versions the peer dependencies allow (react and react-dom too)
-  --set <pkg>@<ver>     a specific version (repeatable)
+  --min                 the lowest vite, vitest, react and react-dom the peer dependencies allow
+  --set <pkg>@<ver>     a specific version (repeatable), such as a newer @vitejs/plugin-rsc than the pinned one
   --vite-plus <ver>     vite from @voidzero-dev/vite-plus-core and vitest as bundled by vite-plus <ver>
   --next <ver>          next: min or max of the peer range, latest, or the highest version matching <ver>
   --keep                keep the temporary projects
@@ -113,7 +115,7 @@ function nextVersion(spec: string) {
 
 function checkReact() {
   const devDependencies = Object.fromEntries(
-    Object.keys(manifest.devDependencies)
+    Object.keys({ ...manifest.dependencies, ...manifest.devDependencies })
       .filter((name) => !name.startsWith("@rsc-testkit/"))
       .map((name) => [name, installedVersion(name, react)]),
   );
@@ -143,7 +145,7 @@ function checkReact() {
     });
     console.log();
     printTable(
-      SWAPPED_BY_MIN.map((name) => ({
+      REPORTED.map((name) => ({
         package: name,
         requested: devDependencies[name],
         installed: installedVersion(name, root),
@@ -167,6 +169,20 @@ function setCatalog(workspace: string, name: string, version: string) {
   return workspace.replace(entry, `$1 ${JSON.stringify(version)}`);
 }
 
+// Sets the version in the packages that pin the dependency themselves instead of taking it from the catalog
+function pinDependency(root: string, name: string, version: string) {
+  let pinned = false;
+  for (const dir of ["packages/react", "packages/next"]) {
+    const file = path.join(root, dir, "package.json");
+    const manifest = readJson(file);
+    if (!manifest.dependencies?.[name]) continue;
+    manifest.dependencies[name] = version;
+    writeJson(file, manifest);
+    pinned = true;
+  }
+  return pinned;
+}
+
 // @rsc-testkit/next and examples/next depend on the workspace packages, so they run in a copy of the workspace
 function checkNext(next: string) {
   const root = createTempDir("rsc-testkit-upstream-next");
@@ -176,8 +192,11 @@ function checkNext(next: string) {
     copyDir(repoRoot, root, (source) => !NOT_COPIED.has(path.basename(source)));
     const workspaceFile = path.join(root, "pnpm-workspace.yaml");
     let workspace = fs.readFileSync(workspaceFile, "utf8");
-    for (const [name, version] of Object.entries({ ...overrides, next }))
-      workspace = setCatalog(workspace, name, version);
+    for (const [name, version] of Object.entries({ ...overrides, next })) {
+      const pinned = pinDependency(root, name, version);
+      if (!pinned || workspace.includes(`  ${name}:`) || workspace.includes(`  "${name}":`))
+        workspace = setCatalog(workspace, name, version);
+    }
     fs.writeFileSync(workspaceFile, workspace);
     // The prepare script sets up git hooks and generates the types of examples/next, which the tests do not need
     runOrThrow("pnpm", ["install", "--no-frozen-lockfile", "--ignore-scripts"], { cwd: root });
@@ -191,7 +210,7 @@ function checkNext(next: string) {
     console.log();
     const nextPackage = path.join(root, "packages/next");
     printTable(
-      ["next", ...SWAPPED_BY_MIN].map((name) => ({
+      ["next", ...REPORTED].map((name) => ({
         package: name,
         requested: name === "next" ? next : (overrides[name] ?? "workspace"),
         installed: installedVersion(name, nextPackage),

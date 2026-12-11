@@ -96,3 +96,5 @@ jobs:
             - args: ["--frozen-lockfile"]
       - run: pnpm check-consumer
       - run: pnpm check-consumer --skip-build --vite-plus 1.10.0
+      # A Vite RSC app installs its own plugin-rsc, which can be another version than the one the packages pin
+      - run: pnpm check-consumer --skip-build --app-plugin-rsc 0.5.36

@@ -16,7 +16,9 @@ const LOCKFILES = [
   "bun.lock",
   "bun.lockb",
 ];
-const KEYED_PACKAGES = ["vite", "@vitejs/plugin-rsc", "react", "react-dom"];
+const KEYED_PACKAGES = ["vite", "react", "react-dom"];
+// A dependency of this package, so its version is read from here rather than from the project, which may have another
+const OWN_KEYED_PACKAGES = ["@vitejs/plugin-rsc"];
 
 export function sha1(value: string) {
   return createHash("sha1").update(value).digest("hex");
@@ -68,16 +70,19 @@ export function cacheKey(options: RscTestkitOptions, configFileContents: string[
 export function environmentKey(environment: DevEnvironment, extra: string) {
   const config = environment.config;
   const require = createRequire(path.join(config.root, "package.json"));
-  const own = JSON.parse(fs.readFileSync(path.join(SRC_DIR, "..", "package.json"), "utf8")) as {
+  const ownManifest = path.join(SRC_DIR, "..", "package.json");
+  const ownRequire = createRequire(ownManifest);
+  const own = JSON.parse(fs.readFileSync(ownManifest, "utf8")) as {
     version: string;
   };
   return sha1(
     stringifyConfig({
       version: ENTRY_FORMAT_VERSION,
       library: own.version,
-      versions: Object.fromEntries(
-        KEYED_PACKAGES.map((name) => [name, packageVersion(require, name)]),
-      ),
+      versions: Object.fromEntries([
+        ...KEYED_PACKAGES.map((name) => [name, packageVersion(require, name)]),
+        ...OWN_KEYED_PACKAGES.map((name) => [name, packageVersion(ownRequire, name)]),
+      ]),
       nodeEnv: process.env.NODE_ENV ?? "",
       lockfile: lockfileHash(config.root),
       root: config.root,
