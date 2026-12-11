@@ -2,8 +2,8 @@ name: Upstream
 
 on:
   schedule:
-    # Every Monday, to notice new releases of vite, vitest, @vitejs/plugin-rsc and Vite+
-    - cron: "0 3 * * 1"
+    # Every Monday and Thursday, to notice new releases of vite, vitest, @vitejs/plugin-rsc, Next.js and Vite+
+    - cron: "0 3 * * 1,4"
   workflow_dispatch:
 
 permissions: {}
@@ -21,7 +21,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        args: ["--latest", "--min", "--vite-plus latest"]
+        # --next 16.3 and --next max are the ends of the next peer range; --next latest goes past it to notice a new minor.
+        # --min --next min puts the lowest versions of every peer range together
+        args:
+          - "--latest"
+          - "--vite-plus latest"
+          - "--min --next min"
+          - "--next 16.3"
+          - "--next max"
+          - "--next latest"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -61,7 +69,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           LABEL: upstream-failure
           LABEL_DESCRIPTION: "Upstream workflow failed: tests against new upstream versions"
-          TITLE: "Upstream check failed against new versions of vite, vitest, plugin-rsc or Vite+"
+          TITLE: "Upstream check failed against new versions of vite, vitest, plugin-rsc, Next.js or Vite+"
           GUIDE_URL: https://github.com/kotarella1110/rsc-testkit/blob/main/CONTRIBUTING.md#dependencies
           RUN_ID: ${{ github.run_id }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -86,7 +94,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           LABEL: upstream-failure
           LABEL_DESCRIPTION: "Upstream workflow failed: tests against new upstream versions"
-          TITLE: "Upstream check failed against new versions of vite, vitest, plugin-rsc or Vite+"
+          TITLE: "Upstream check failed against new versions of vite, vitest, plugin-rsc, Next.js or Vite+"
           GUIDE_URL: https://github.com/kotarella1110/rsc-testkit/blob/main/CONTRIBUTING.md#dependencies
           RUN_ID: ${{ github.run_id }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

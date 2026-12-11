@@ -18,16 +18,22 @@ import {
 } from "./lib/tempProject.ts";
 
 const SWAPPED = ["vite", "vitest", "@vitejs/plugin-rsc"];
+// The bundled react-server-dom of plugin-rsc sets the lowest React that works, so --min checks it too
+const SWAPPED_BY_MIN = [...SWAPPED, "react", "react-dom"];
 const USAGE = `Runs the tests of @rsc-testkit/react in a temporary project with other versions of vite, vitest and
 @vitejs/plugin-rsc. Every other dependency stays at the version the workspace installed.
+
+With --next, also runs the tests of @rsc-testkit/next and examples/next in a temporary copy of the workspace, with
+that next and the other versions chosen here set in its catalog.
 
 Usage: node scripts/check-upstream.ts [options]
 
   --latest              the latest published versions
-  --min                 the lowest versions the peer dependencies allow
+  --min                 the lowest versions the peer dependencies allow (react and react-dom too)
   --set <pkg>@<ver>     a specific version (repeatable)
   --vite-plus <ver>     vite from @voidzero-dev/vite-plus-core and vitest as bundled by vite-plus <ver>
-  --keep                keep the temporary project
+  --next <ver>          next: min or max of the peer range, latest, or the highest version matching <ver>
+  --keep                keep the temporary projects
   --help                show this message`;
 
 const { values: args } = parseArgs({
@@ -36,6 +42,7 @@ const { values: args } = parseArgs({
     min: { type: "boolean" },
     set: { type: "string", multiple: true },
     "vite-plus": { type: "string" },
+    next: { type: "string" },
     keep: { type: "boolean" },
     help: { type: "boolean" },
   },
@@ -51,14 +58,22 @@ function npmView<T>(spec: string, field: string): T {
   return (output ? JSON.parse(output) : undefined) as T;
 }
 
-// The lowest published version matching the range, read from the registry
-function minimumOf(name: string, range: string) {
-  const versions = npmView<string | string[]>(`${name}@${range}`, "version");
+// The published versions matching the range (or dist-tag), lowest first, read from the registry
+function releasesOf(name: string, range: string) {
+  const versions = npmView<string | string[] | undefined>(`${name}@${range}`, "version") ?? [];
   const list = (Array.isArray(versions) ? versions : [versions]).filter(
     (version) => !version.includes("-"),
   );
   if (list.length === 0) throw new Error(`No published version of ${name} matches ${range}`);
-  return list[0];
+  return list;
+}
+
+function minimumOf(name: string, range: string) {
+  return releasesOf(name, range)[0];
+}
+
+function maximumOf(name: string, range: string) {
+  return releasesOf(name, range).at(-1)!;
 }
 
 function splitSpec(spec: string): [name: string, version: string] {
@@ -73,7 +88,8 @@ const overrides: Record<string, string> = {};
 if (args.latest)
   for (const name of SWAPPED) overrides[name] = npmView<string>(`${name}@latest`, "version");
 if (args.min)
-  for (const name of SWAPPED) overrides[name] = minimumOf(name, manifest.peerDependencies[name]);
+  for (const name of SWAPPED_BY_MIN)
+    overrides[name] = minimumOf(name, manifest.peerDependencies[name]);
 if (args["vite-plus"]) {
   const vitePlus = npmView<string>(`vite-plus@${args["vite-plus"]}`, "version");
   const dependencies = npmView<Record<string, string>>(`vite-plus@${vitePlus}`, "dependencies");
@@ -85,49 +101,114 @@ for (const spec of args.set ?? []) {
   const [name, version] = splitSpec(spec);
   overrides[name] = version;
 }
-if (Object.keys(overrides).length === 0)
-  throw new Error("Pass --latest, --min, --vite-plus <ver> or --set <pkg>@<ver>");
+if (Object.keys(overrides).length === 0 && !args.next)
+  throw new Error("Pass --latest, --min, --vite-plus <ver>, --set <pkg>@<ver> or --next <ver>");
 
-const devDependencies = Object.fromEntries(
-  Object.keys(manifest.devDependencies)
-    .filter((name) => !name.startsWith("@rsc-testkit/"))
-    .map((name) => [name, installedVersion(name, react)]),
-);
-// src/messages.test.ts parses the sources with TypeScript, installed at the workspace root
-devDependencies.typescript = installedVersion("typescript", repoRoot);
-Object.assign(devDependencies, overrides);
-
-const root = createTempDir("rsc-testkit-upstream");
-console.log(`Upstream project: ${root}`);
-let status = 1;
-try {
-  for (const entry of ["src", "vitest.config.mts", "package.json", "LICENSE"])
-    copyDir(path.join(react, entry), path.join(root, entry));
-  writeJson(path.join(root, "package.json"), {
-    name: manifest.name,
-    version: manifest.version,
-    private: true,
-    type: "module",
-    devDependencies,
-  });
-  fs.writeFileSync(path.join(root, "pnpm-workspace.yaml"), "allowBuilds: {}\n");
-  copyRegistryConfig(root);
-  runOrThrow("pnpm", ["install", "--ignore-workspace", "--no-frozen-lockfile"], { cwd: root });
-  status = run("pnpm", ["exec", "vitest", "run"], {
-    cwd: root,
-    env: { VITE_CONFIG_NATIVE_IGNORE_WARNING: "true" },
-  });
-  console.log();
-  printTable(
-    [...SWAPPED, "react"].map((name) => ({
-      package: name,
-      requested: devDependencies[name],
-      installed: installedVersion(name, root),
-    })),
-  );
-  console.log(`\nResult: ${status === 0 ? "passed" : "failed"}`);
-} finally {
-  if (status === 0 && !args.keep) removeTempDir(root);
-  else console.log(`Kept ${root}`);
+function nextVersion(spec: string) {
+  const range = readJson(path.join(packageDir("next"), "package.json")).peerDependencies.next;
+  if (spec === "min") return minimumOf("next", range);
+  if (spec === "max") return maximumOf("next", range);
+  return maximumOf("next", spec);
 }
+
+function checkReact() {
+  const devDependencies = Object.fromEntries(
+    Object.keys(manifest.devDependencies)
+      .filter((name) => !name.startsWith("@rsc-testkit/"))
+      .map((name) => [name, installedVersion(name, react)]),
+  );
+  // src/messages.test.ts parses the sources with TypeScript, installed at the workspace root
+  devDependencies.typescript = installedVersion("typescript", repoRoot);
+  Object.assign(devDependencies, overrides);
+
+  const root = createTempDir("rsc-testkit-upstream");
+  console.log(`Upstream project: ${root}`);
+  let status = 1;
+  try {
+    for (const entry of ["src", "vitest.config.mts", "package.json", "LICENSE"])
+      copyDir(path.join(react, entry), path.join(root, entry));
+    writeJson(path.join(root, "package.json"), {
+      name: manifest.name,
+      version: manifest.version,
+      private: true,
+      type: "module",
+      devDependencies,
+    });
+    fs.writeFileSync(path.join(root, "pnpm-workspace.yaml"), "allowBuilds: {}\n");
+    copyRegistryConfig(root);
+    runOrThrow("pnpm", ["install", "--ignore-workspace", "--no-frozen-lockfile"], { cwd: root });
+    status = run("pnpm", ["exec", "vitest", "run"], {
+      cwd: root,
+      env: { VITE_CONFIG_NATIVE_IGNORE_WARNING: "true" },
+    });
+    console.log();
+    printTable(
+      SWAPPED_BY_MIN.map((name) => ({
+        package: name,
+        requested: devDependencies[name],
+        installed: installedVersion(name, root),
+      })),
+    );
+    console.log(`\nResult: ${status === 0 ? "passed" : "failed"}`);
+  } finally {
+    if (status === 0 && !args.keep) removeTempDir(root);
+    else console.log(`Kept ${root}`);
+  }
+  return status;
+}
+
+// Excluded from the copy of the workspace: installs, build output, caches and the git directory
+const NOT_COPIED = new Set([".git", "node_modules", "dist", "coverage", ".vitest", ".next"]);
+
+function setCatalog(workspace: string, name: string, version: string) {
+  const entry = new RegExp(`^(  "?${name.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}"?:) .*$`, "m");
+  if (!entry.test(workspace))
+    throw new Error(`${name} is not in the catalog of pnpm-workspace.yaml`);
+  return workspace.replace(entry, `$1 ${JSON.stringify(version)}`);
+}
+
+// @rsc-testkit/next and examples/next depend on the workspace packages, so they run in a copy of the workspace
+function checkNext(next: string) {
+  const root = createTempDir("rsc-testkit-upstream-next");
+  console.log(`Upstream workspace: ${root}`);
+  let status = 1;
+  try {
+    copyDir(repoRoot, root, (source) => !NOT_COPIED.has(path.basename(source)));
+    const workspaceFile = path.join(root, "pnpm-workspace.yaml");
+    let workspace = fs.readFileSync(workspaceFile, "utf8");
+    for (const [name, version] of Object.entries({ ...overrides, next }))
+      workspace = setCatalog(workspace, name, version);
+    fs.writeFileSync(workspaceFile, workspace);
+    // The prepare script sets up git hooks and generates the types of examples/next, which the tests do not need
+    runOrThrow("pnpm", ["install", "--no-frozen-lockfile", "--ignore-scripts"], { cwd: root });
+    runOrThrow("pnpm", ["build"], { cwd: root });
+    const env = { VITE_CONFIG_NATIVE_IGNORE_WARNING: "true" };
+    const results = ["packages/next", "examples/next"].map((dir) => ({
+      dir,
+      status: run("pnpm", ["exec", "vitest", "run"], { cwd: path.join(root, dir), env }),
+    }));
+    status = results.some((result) => result.status !== 0) ? 1 : 0;
+    console.log();
+    const nextPackage = path.join(root, "packages/next");
+    printTable(
+      ["next", ...SWAPPED_BY_MIN].map((name) => ({
+        package: name,
+        requested: name === "next" ? next : (overrides[name] ?? "workspace"),
+        installed: installedVersion(name, nextPackage),
+      })),
+    );
+    for (const result of results)
+      console.log(`${result.dir}: ${result.status === 0 ? "passed" : "failed"}`);
+    console.log(`\nResult: ${status === 0 ? "passed" : "failed"}`);
+  } finally {
+    if (status === 0 && !args.keep) removeTempDir(root);
+    else console.log(`Kept ${root}`);
+  }
+  return status;
+}
+
+const statuses: number[] = [];
+if (Object.keys(overrides).length > 0) statuses.push(checkReact());
+if (args.next) statuses.push(checkNext(nextVersion(args.next)));
+const status = statuses.some((value) => value !== 0) ? 1 : 0;
 process.exitCode = status;

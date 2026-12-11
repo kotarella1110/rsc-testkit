@@ -23,6 +23,7 @@ pnpm check-supply-chain        # checks the lockfile and the package manifests (
 pnpm check-consumer            # installs the packed tarballs into a temporary project and runs the public tests
 pnpm check-upstream --latest   # runs the tests against the latest vite, vitest and @vitejs/plugin-rsc
 pnpm check-upstream --min      # runs the tests against the lowest supported versions
+pnpm check-upstream --next max # also runs the tests of @rsc-testkit/next and examples/next with another next
 pnpm changeset                 # describes a change for the next release
 ```
 
@@ -89,7 +90,7 @@ When you rely on another internal of Vite, Vitest, plugin-rsc or Next.js, put it
 
 ## Scheduled runs
 
-Two workflows run on a schedule as well as by hand (`workflow_dispatch`): Upstream (`upstream.yml`, the tests against new versions of vite, vitest, `@vitejs/plugin-rsc` and Vite+) and Audit (`audit.yml`, `pnpm audit`, also run on pushes to `main` that change the lockfile).
+Two workflows run on a schedule as well as by hand (`workflow_dispatch`): Upstream (`upstream.yml`, on Mondays and Thursdays, the tests against new versions of vite, vitest, `@vitejs/plugin-rsc`, Next.js and Vite+, and against both ends of the peer ranges) and Audit (`audit.yml`, `pnpm audit`, also run on pushes to `main` that change the lockfile).
 
 - When one of these runs fails, outside pull requests, a job opens an issue labeled `upstream-failure` or `audit-failure` (the label is created if missing), with the run URL, the failed jobs (the `check-upstream` options of the matrix) and the time. While that issue is open, later failures add a comment instead of another issue
 - When a later run passes, the issue gets a comment with that run and is closed
@@ -98,7 +99,7 @@ Two workflows run on a schedule as well as by hand (`workflow_dispatch`): Upstre
 
 ## Dependencies
 
-Dependabot opens weekly pull requests for npm packages and GitHub Actions (`.github/dependabot.yml`), for versions at least seven days old. Malicious versions are usually taken down within days, and an update proposal can wait a week without blocking anyone; `minimumReleaseAge` stays at one day because it applies to every install and resolution, where a longer delay blocked resolving the pinned tools. It leaves the peer dependency ranges alone, and it does not move `next` or `@vitejs/plugin-rsc` to a new minor or major: widen those ranges by hand after `pnpm check-upstream` passes.
+Dependabot opens weekly pull requests for npm packages and GitHub Actions (`.github/dependabot.yml`), for versions at least seven days old. Malicious versions are usually taken down within days, and an update proposal can wait a week without blocking anyone; `minimumReleaseAge` stays at one day because it applies to every install and resolution, where a longer delay blocked resolving the pinned tools. It leaves the peer dependency ranges alone, and it does not move `next` or `@vitejs/plugin-rsc` to a new minor or major: widen those ranges by hand after `pnpm check-upstream` passes (`--next <ver>` for `next`), and move the ends of the range in the matrix of `upstream.yml` with them.
 
 ## Changes and releases
 

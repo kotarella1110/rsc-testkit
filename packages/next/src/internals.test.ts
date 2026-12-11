@@ -13,10 +13,12 @@ import {
   type RouteParams,
   type SearchParams,
 } from "./route.ts";
+import { nextIsAtLeast } from "./__tests__/nextVersion.ts";
 import * as cacheExports from "./cache.ts";
 import { DEFINE_ENV_KEYS } from "./config.ts";
 import {
   appRouterAliases,
+  asyncStorageInstanceExport,
   ESM_COPY_TO_CJS,
   clearIncrementalCache,
   createIncrementalCache,
@@ -133,8 +135,10 @@ describe("Next.js internals", () => {
   });
 
   test("wraps every export of next/cache", () => {
+    // Added in Next.js 16.4. With 16.3 the wrapper exports them as undefined, as next/cache would
+    const addedLater = nextIsAtLeast("16.4.0") ? [] : ["navigation", "prefetch"];
     expect(Object.keys(cacheExports).toSorted()).toEqual(
-      Object.keys(require("next/cache")).toSorted(),
+      [...Object.keys(require("next/cache")), ...addedLater].toSorted(),
     );
   });
 
@@ -275,9 +279,23 @@ describe("Next.js internals", () => {
       "draftMode:",
       "rootParams:",
       "readRootParamNames:",
-      "pendingNestedCacheMetadata:",
+      // Added in Next.js 16.4.5. Earlier versions ignore the field
+      ...(nextIsAtLeast("16.4.5") ? ["pendingNestedCacheMetadata:"] : []),
     ])
       expect(wrapper).toContain(field);
+  });
+
+  test("each module holding one of Next's AsyncLocalStorage instances exports it under the name of the file, which the rsc side is given on Next.js 16.3", () => {
+    const dir = path.dirname(
+      require.resolve("next/dist/server/app-render/work-unit-async-storage-instance.js"),
+    );
+    const files = fs.readdirSync(dir).filter((file) => file.endsWith("-async-storage-instance.js"));
+    expect(files).toContain("work-unit-async-storage-instance.js");
+    for (const file of files) {
+      const instance = asyncStorageInstanceExport(path.join(dir, file));
+      expect(instance).toBeDefined();
+      expect(require(instance!.file)).toHaveProperty([instance!.name]);
+    }
   });
 
   test("Next's route matching drops route groups and slots, decodes params and splits catch-alls", () => {
