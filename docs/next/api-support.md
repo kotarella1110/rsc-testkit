@@ -33,7 +33,7 @@ Next's `<Link>` and `router.prefetch()` fetch prefetches unless `NODE_ENV` is `d
 
 ## Supported
 
-The following run Next's own implementation and are covered by this package's tests. Supported means that when a Next.js release in the peer range (16.3 to 16.5) changes their behavior or entry points, the tests fail and the adapter is fixed.
+The following run Next's own implementation and are covered by this package's tests. Supported means that when a Next.js release in the peer range (16.3 and later 16.x) changes their behavior or entry points, the tests fail and the adapter is fixed.
 
 | API                                                                                                                    | Behavior                                                                                                                                                                                                                                                                               |
 | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
