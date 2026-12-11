@@ -1,6 +1,6 @@
 {
   "name": "@rsc-testkit/next",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "description": "Experimental Next.js App Router adapter for @rsc-testkit/react, the Vitest toolkit for testing React Server Components. Supports Next.js 16.3 to 16.5 only and may break in minor releases while 0.x.",
   "keywords": [
     "next",
