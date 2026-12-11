@@ -158,6 +158,15 @@ describe("redirect", () => {
     expect(getNextNavigations()).toEqual([{ type: "push", url: "/moved", scroll: true }]);
     expect(rendersShown()).toBe(before);
   });
+
+  test("redirect() in an Action does not re-render even after revalidatePath, as in Next.js", async () => {
+    await renderServer(<CookiePage />);
+    const before = rendersShown();
+    expect(await click("redirect after revalidate")).toHaveTextContent(
+      "NextRedirectError 307 push handled",
+    );
+    expect(rendersShown()).toBe(before);
+  });
 });
 
 describe("after", () => {

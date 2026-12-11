@@ -22,8 +22,6 @@ type Internals = {
   ActionDidNotRevalidate: number;
   synchronizeMutableCookies: (requestStore: RequestStore) => void;
   executeRevalidates: (workStore: WorkStore) => Promise<void> | false;
-  isRedirectError: (error: unknown) => boolean;
-  isHTTPAccessFallbackError: (error: unknown) => boolean;
   getDraftModeProviderForCacheScope: (workStore: object, workUnitStore: object) => unknown;
 };
 
@@ -54,10 +52,6 @@ function load(): Internals {
     synchronizeMutableCookies: require("next/dist/server/async-storage/request-store")
       .synchronizeMutableCookies,
     executeRevalidates: require("next/dist/server/revalidation-utils").executeRevalidates,
-    isRedirectError: require("next/dist/client/components/redirect-error").isRedirectError,
-    isHTTPAccessFallbackError:
-      require("next/dist/client/components/http-access-fallback/http-access-fallback")
-        .isHTTPAccessFallbackError,
     getDraftModeProviderForCacheScope:
       require("next/dist/server/app-render/work-unit-async-storage.external")
         .getDraftModeProviderForCacheScope,

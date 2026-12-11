@@ -36,6 +36,11 @@ export async function moveAway(): Promise<string> {
   redirect("/moved");
 }
 
+export async function moveAwayAfterRevalidate(): Promise<string> {
+  revalidatePath("/items");
+  redirect("/moved");
+}
+
 export async function moveRelative(): Promise<string> {
   redirect("edit");
 }

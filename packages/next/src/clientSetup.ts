@@ -1,6 +1,5 @@
 import { afterEach, expect, inject } from "vitest";
 import type { RscPhase, RenderControls } from "@rsc-testkit/react/adapter";
-import { digestOf } from "./digest.ts";
 import { createElement, type ReactNode } from "react";
 import { installNextClientResolution } from "./internals/client/resolution.ts";
 import { NextRouterProvider, type RouterEvent } from "./internals/client/router.ts";
@@ -18,6 +17,7 @@ import { applyNextConfig, getNextConfig } from "./runtimeConfig.ts";
 import { parseRoute } from "./route.ts";
 import { requestOfProp } from "./routeRequest.ts";
 import { PACKAGE_NAME } from "./constants.ts";
+import { parseNextDigest } from "./nextDigest.ts";
 
 // Some Next.js modules capture process.env when they load, so this runs before the test files
 applyNextConfig(inject(CONFIG_KEY as never) as NextTestConfig);
@@ -94,38 +94,26 @@ function isError<T extends Error>(value: unknown, name: string): value is T {
 
 type RedirectOptions = { type?: "push" | "replace"; status?: 307 | 308 };
 
-const HTTP_ERROR = "NEXT_HTTP_ERROR_FALLBACK";
-const REDIRECT = "NEXT_REDIRECT";
-
 export function mapError(error: unknown, phase: RscPhase) {
-  const digest = digestOf(error);
-  if (!digest) return error;
-  const parts = digest.split(";");
-  if (parts[0] === HTTP_ERROR) {
-    const status = Number(parts[1]);
-    return createHttpError(status, digest);
+  const parsed = parseNextDigest(error);
+  if (!parsed) return error;
+  if (parsed.kind === "http") return createHttpError(parsed.status, parsed.digest);
+  const redirect = createRedirectError(
+    parsed.url,
+    parsed.type,
+    parsed.status,
+    parsed.digest,
+    // Next's router starts the navigation for a redirect in an Action and then rejects the Action's Promise with handled set
+    phase === "action",
+  );
+  if (phase === "action") {
+    addNavigation({
+      type: redirect.type,
+      url: toNavigationUrl(new URL(parsed.url, window.location.href)),
+      scroll: true,
+    });
   }
-  if (parts[0] === REDIRECT) {
-    // The URL can contain ";", so cut the parts before and after as Next.js does and use the rest as the URL
-    const url = parts.slice(2, -2).join(";");
-    const redirect = createRedirectError(
-      url,
-      parts[1] as "push" | "replace",
-      Number(parts.at(-2)),
-      digest,
-      // Next's router starts the navigation for a redirect in an Action and then rejects the Action's Promise with handled set
-      phase === "action",
-    );
-    if (phase === "action") {
-      addNavigation({
-        type: redirect.type,
-        url: toNavigationUrl(new URL(url, window.location.href)),
-        scroll: true,
-      });
-    }
-    return redirect;
-  }
-  return error;
+  return redirect;
 }
 
 function httpErrorMatcher(status: number, call: string) {

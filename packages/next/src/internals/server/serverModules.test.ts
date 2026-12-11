@@ -26,8 +26,6 @@ describe("Next.js internals", () => {
       ActionDidNotRevalidate: "number",
       synchronizeMutableCookies: "function",
       executeRevalidates: "function",
-      isRedirectError: "function",
-      isHTTPAccessFallbackError: "function",
       getDraftModeProviderForCacheScope: "function",
     });
   });
