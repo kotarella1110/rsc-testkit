@@ -3,11 +3,7 @@ import type { RscPhase, RenderControls } from "@rsc-testkit/react/adapter";
 import { digestOf } from "./digest.ts";
 import { createElement, type ReactNode } from "react";
 import { installNextClientResolution } from "./internals/client/resolution.ts";
-import {
-  getClientInternals,
-  NextRouterProvider,
-  type RouterAction,
-} from "./internals/client/router.ts";
+import { NextRouterProvider, type RouterEvent } from "./internals/client/router.ts";
 import {
   createHttpError,
   createRedirectError,
@@ -42,19 +38,12 @@ afterEach(() => {
 });
 
 // Nothing navigates (no URL change, no rendering of the target), so navigation actions of the Next.js router are only recorded, and refresh renders again on the server
-function handleRouterAction(action: RouterAction, controls: RenderControls) {
-  const next = getClientInternals();
-  if (action.type === next.ACTION_REFRESH) {
+function handleRouterEvent(event: RouterEvent, controls: RenderControls) {
+  if (event.kind === "refresh") {
     void controls.refresh();
     return;
   }
-  if (action.type === next.ACTION_NAVIGATE && action.url) {
-    addNavigation({
-      type: action.navigateType ?? "push",
-      url: toNavigationUrl(action.url),
-      scroll: action.scrollBehavior !== next.NoScroll,
-    });
-  }
+  addNavigation({ type: event.type, url: toNavigationUrl(event.url), scroll: event.scroll });
 }
 
 type RouteRequest = Parameters<typeof parseRoute>[0] | undefined;
@@ -78,7 +67,7 @@ export function wrapUI(ui: ReactNode, requestContext: unknown, controls: RenderC
     NextRouterProvider,
     {
       route,
-      onAction: (action: RouterAction) => handleRouterAction(action, controls),
+      onRouterEvent: (event: RouterEvent) => handleRouterEvent(event, controls),
       images: getNextConfig().images,
     },
     ui,
