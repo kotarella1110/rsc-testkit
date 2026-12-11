@@ -15,7 +15,7 @@ import {
   startModules,
 } from "../../__tests__/helpers.ts";
 import { ViteRscPage } from "./__fixtures__/ViteRscPage.tsx" with { env: "react-server" };
-import { packageDirOf, versions } from "../../__tests__/versions.ts";
+import { pluginRscDir, versions } from "../../__tests__/versions.ts";
 
 const cleanups: (() => Promise<void> | void)[] = [];
 afterEach(async () => {
@@ -144,7 +144,7 @@ describe(`[@vitejs/plugin-rsc ${v}] import.meta.viteRsc loads through the runner
 
 describe(`[@vitejs/plugin-rsc ${v}] the bundled react-server-dom still needs webpack globals → unstable/pluginRscGlobals.ts`, () => {
   it("still references __webpack_require__ in the vendored react-server-dom", () => {
-    const dir = path.join(packageDirOf("@vitejs/plugin-rsc"), "dist/vendor/react-server-dom/cjs");
+    const dir = path.join(pluginRscDir(), "dist/vendor/react-server-dom/cjs");
     const files = fs.readdirSync(dir).filter((file) => file.endsWith(".js"));
     expect(files.length).toBeGreaterThan(0);
     // Once none of them do, pluginRscGlobals.ts can be removed

@@ -21,7 +21,7 @@
 ## インストール
 
 ```sh
-npm install --save-dev @rsc-testkit/react @rsc-testkit/next @vitejs/plugin-rsc
+npm install --save-dev @rsc-testkit/react @rsc-testkit/next
 ```
 
 peer の依存は `@rsc-testkit/react`・`next`（`>=16.3.0 <16.6.0`）・`react`（`^19.1.0`）・`vitest`（[試した版](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/compatibility.md)、英語）。Node.js は `^24.0.0 || >=26.0.0`。Vitest でだけ使える。

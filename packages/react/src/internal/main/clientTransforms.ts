@@ -3,6 +3,7 @@ import { parseAst, type Plugin } from "vite";
 import { applyEdits, keyName, walk, type Edit, type Node } from "./ast.ts";
 import { INJECTED, PACKAGE_NAME, PLUGIN_NAME } from "../shared/constants.ts";
 import { CLIENT_RUNTIME } from "../unstable/pluginRsc.ts";
+import { ownPluginRsc } from "../unstable/ownPluginRsc.ts";
 
 const SERVER_ONLY_ID = `\0${PLUGIN_NAME}:server-only`;
 const PREFETCH_PREFIX = `virtual:${PLUGIN_NAME}/prefetch?`;
@@ -102,6 +103,7 @@ export type ServerReferenceKey = (file: string) => Promise<string>;
 
 export function clientPlugins(serverReferenceKey: ServerReferenceKey): Plugin[] {
   return [
+    ownPluginRsc(),
     {
       name: `${PLUGIN_NAME}:server-only`,
       enforce: "pre",

@@ -12,6 +12,7 @@ import type { RscServerBase, RscTestkitOptions } from "../shared/types.ts";
 import { combineAdapters } from "./adapters.ts";
 import { lazyBarrelPlugin } from "./lazyBarrel.ts";
 import { TRANSFORM_DEPENDENCIES_PLUGIN, TransformDependencies } from "./transformDependencies.ts";
+import { ownPluginRscOnServer } from "../unstable/ownPluginRsc.ts";
 
 const JSX_KEYS = [
   "runtime",
@@ -114,6 +115,7 @@ export function createRscServer(
     oxc: base.jsx ? { jsx: base.jsx } : undefined,
     plugins: [
       dropDependencySourceMaps,
+      ownPluginRscOnServer(),
       serverModulesPlugin(adapters.serverModules),
       skipUnusedOptimizer,
       rsc({

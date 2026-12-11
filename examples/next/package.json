@@ -25,7 +25,6 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
-    "@vitejs/plugin-rsc": "catalog:",
     "jsdom": "catalog:",
     "msw": "catalog:",
     "server-only": "catalog:",

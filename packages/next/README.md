@@ -21,7 +21,7 @@ Assembled pages, HTTP, the browser and the build are left to E2E tests and `next
 ## Install
 
 ```sh
-npm install --save-dev @rsc-testkit/react @rsc-testkit/next @vitejs/plugin-rsc
+npm install --save-dev @rsc-testkit/react @rsc-testkit/next
 ```
 
 Peer dependencies: `@rsc-testkit/react`, `next` (`>=16.3.0 <16.6.0`), `react` (`^19.1.0`) and `vitest` ([tested versions](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/compatibility.md)). Node.js `^24.0.0 || >=26.0.0`. It runs on Vitest only.

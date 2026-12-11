@@ -50,6 +50,9 @@
     "build": "tsdown",
     "test": "vitest run"
   },
+  "dependencies": {
+    "@vitejs/plugin-rsc": "0.5.41"
+  },
   "devDependencies": {
     "@fast-check/vitest": "catalog:",
     "@rsc-testkit/react": "workspace:*",
@@ -61,7 +64,6 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
-    "@vitejs/plugin-rsc": "catalog:",
     "jsdom": "catalog:",
     "msw": "catalog:",
     "next": "catalog:",
@@ -74,7 +76,6 @@
   },
   "peerDependencies": {
     "@rsc-testkit/react": "workspace:^",
-    "@vitejs/plugin-rsc": "~0.5.36",
     "next": ">=16.3.0 <16.6.0",
     "react": "^19.1.0",
     "vite": "^8.0.0",
