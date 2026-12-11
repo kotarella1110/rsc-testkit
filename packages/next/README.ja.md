@@ -12,7 +12,7 @@
 <p align="center"><strong>Server Components を、ブラウザなしでインテグレーションテストする。</strong></p>
 
 > [!WARNING]
-> experimental。Next の公開していない作りに頼るので、対応する Next は 16.3 から 16.5 だけ。0.x の間はマイナーの版で壊れうる。
+> experimental。対応するのは Next 16（16.3 以降）。Next の公開していない作りに頼るので、Next の新しいマイナーの版で壊れ、このパッケージの版が追いつくまで動かないことがある。0.x の間はマイナーの版で壊れうる。
 
 [`@rsc-testkit/react`](https://github.com/kotarella1110/rsc-testkit/blob/main/packages/react/README.ja.md) のアダプタで、Next.js（App Router）の Server Component・Client Component・Server Action を 1 つずつテストする。`cookies()`・`headers()`・`next/cache`・navigation のフックなどは、差し替えではなく Next 自身の実装で動かす。
 
@@ -24,7 +24,7 @@
 npm install --save-dev @rsc-testkit/react @rsc-testkit/next
 ```
 
-peer の依存は `@rsc-testkit/react`・`next`（`>=16.3.0 <16.6.0`）・`react`（`^19.1.0`）・`vitest`（[試した版](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/compatibility.md)、英語）。Node.js は `^24.0.0 || >=26.0.0`。Vitest でだけ使える。
+peer の依存は `@rsc-testkit/react`・`next`（`^16.3.0`）・`react`（`^19.1.0`）・`vitest`（[試した版](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/compatibility.md)、英語）。Node.js は `^24.0.0 || >=26.0.0`。Vitest でだけ使える。
 
 ## 設定
 
