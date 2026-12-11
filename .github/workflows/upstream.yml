@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # --next 16.3 and --next max are the ends of the next peer range; --next latest goes past it to notice a new minor.
+        # --next 16.3 and --next max are the ends of the next peer range; --next latest goes past it to notice a new major.
         # --min --next min puts the lowest versions of every peer range together. --latest also takes the latest plugin-rsc in
         # place of the version the packages pin
         args:

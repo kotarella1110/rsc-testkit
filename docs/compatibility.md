@@ -12,7 +12,7 @@ The Upstream workflow runs the tests against the lowest and the latest versions 
 
 | Package                  | Range                 | Lowest tested | Latest tested | Used by                                  |
 | ------------------------ | --------------------- | ------------- | ------------- | ---------------------------------------- |
-| `next`                   | `>=16.3.0 <16.6.0`    | 16.3.0        | 16.5.1        | `@rsc-testkit/next`                      |
+| `next`                   | `^16.3.0`             | 16.3.0        | 16.5.1        | `@rsc-testkit/next`                      |
 | `@vitejs/plugin-rsc`     | `0.5.41` (dependency) | 0.5.41        | 0.5.41        | both                                     |
 | `react`, `react-dom`     | `^19.1.0`             | 19.1.0        | 19.3.1        | both (`react-dom`: `@rsc-testkit/react`) |
 | `vite`                   | `^8.0.0`              | 8.0.0         | 8.4.2         | both                                     |
@@ -22,6 +22,7 @@ The Upstream workflow runs the tests against the lowest and the latest versions 
 - `@vitejs/plugin-rsc` is a dependency of both packages, pinned to 0.5.41; you do not install it. An app built on plugin-rsc (Waku, React Router RSC, a plain Vite RSC app) keeps its own copy, of any version: while the tests run, every import of plugin-rsc resolves to the copy of the packages. `pnpm check-upstream --set @vitejs/plugin-rsc@<ver>` runs the tests with another version. For reference, 0.5.35 to 0.5.41 pass; 0.5.34 and earlier bundle react-server-dom 19.2, which drops the `cause` of errors thrown on the server, and 0.5.30 and earlier lack the server reference API the plugin uses
 - `react` 19.0 does not work: plugin-rsc 0.5.41 bundles react-server-dom 19.3, which rejects elements created by React 19.0 (they lack `_debugStack` and `_debugTask`)
 - With `vitest` 5.0.0 to 5.0.3, Vitest found no test files in the projects of this repository, so the peer range starts at 5.0.4
+- The `next` range is open to new minors of Next.js 16, so that a security fix released only in a newer minor can be installed. A minor newer than the latest tested version has not been run yet; the Upstream workflow runs the latest one twice a week and opens an issue when it fails
 - Next.js 16.3 runs with a few adapters over its internals; the APIs added in 16.4 (`navigation` and `prefetch` of `next/cache`) are missing there, as in Next.js itself
 
 ## Not supported

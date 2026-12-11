@@ -22,10 +22,10 @@ updates:
       prefix: chore
       include: scope
     ignore:
-      # The Next.js adapter supports the Next.js minors in its peer range only, and plugin-rsc 0.x minors can break the internals the
-      # packages rely on. Moving to them is a decision about the next peer range and the pinned plugin-rsc, made by hand after check-upstream
       - dependency-name: next
-        update-types: [version-update:semver-major, version-update:semver-minor]
+        update-types: [version-update:semver-major]
+      # plugin-rsc 0.x minors can break the internals the packages rely on. Moving to one is a decision about the pinned version, made by
+      # hand after check-upstream
       - dependency-name: "@vitejs/plugin-rsc"
         update-types: [version-update:semver-major, version-update:semver-minor]
       - dependency-name: vite
