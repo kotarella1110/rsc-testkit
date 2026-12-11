@@ -1,5 +1,17 @@
 # @rsc-testkit/next
 
+## 0.2.0
+
+### Minor Changes
+
+- [#31](https://github.com/kotarella1110/rsc-testkit/pull/31) [`bd012dc`](https://github.com/kotarella1110/rsc-testkit/commit/bd012dcb5440b4fd527283e735a4da572f4711cf) Thanks [@kotarella1110](https://github.com/kotarella1110)! - `@vitejs/plugin-rsc` is now a dependency pinned to 0.5.41 instead of a peer dependency. Remove it from your `devDependencies` unless your app uses it itself: install with `npm install --save-dev @rsc-testkit/react` (and `@rsc-testkit/next`). The packages rely on internals of plugin-rsc, so they now choose its version. An app's own plugin-rsc, of any version, can stay installed: while the tests run, every import of plugin-rsc resolves to the copy of the packages.
+
+### Patch Changes
+
+- [#30](https://github.com/kotarella1110/rsc-testkit/pull/30) [`acf810d`](https://github.com/kotarella1110/rsc-testkit/commit/acf810df0641c948b641bac607eb91f262525a4b) Thanks [@kotarella1110](https://github.com/kotarella1110)! - Support Next.js 16.3 and 16.5 as well as 16.4 (`next` `>=16.3.0 <16.6.0`), and require `react` 19.1 or later, as `@rsc-testkit/react` does.
+- Updated dependencies [[`bd012dc`](https://github.com/kotarella1110/rsc-testkit/commit/bd012dcb5440b4fd527283e735a4da572f4711cf), [`acf810d`](https://github.com/kotarella1110/rsc-testkit/commit/acf810df0641c948b641bac607eb91f262525a4b)]:
+  - @rsc-testkit/react@0.2.0
+
 ## 0.1.3
 
 ### Patch Changes

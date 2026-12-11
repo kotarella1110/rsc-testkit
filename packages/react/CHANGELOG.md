@@ -1,5 +1,15 @@
 # @rsc-testkit/react
 
+## 0.2.0
+
+### Minor Changes
+
+- [#31](https://github.com/kotarella1110/rsc-testkit/pull/31) [`bd012dc`](https://github.com/kotarella1110/rsc-testkit/commit/bd012dcb5440b4fd527283e735a4da572f4711cf) Thanks [@kotarella1110](https://github.com/kotarella1110)! - `@vitejs/plugin-rsc` is now a dependency pinned to 0.5.41 instead of a peer dependency. Remove it from your `devDependencies` unless your app uses it itself: install with `npm install --save-dev @rsc-testkit/react` (and `@rsc-testkit/next`). The packages rely on internals of plugin-rsc, so they now choose its version. An app's own plugin-rsc, of any version, can stay installed: while the tests run, every import of plugin-rsc resolves to the copy of the packages.
+
+### Patch Changes
+
+- [#30](https://github.com/kotarella1110/rsc-testkit/pull/30) [`acf810d`](https://github.com/kotarella1110/rsc-testkit/commit/acf810df0641c948b641bac607eb91f262525a4b) Thanks [@kotarella1110](https://github.com/kotarella1110)! - Require `react` and `react-dom` 19.1 or later. The supported versions of `@vitejs/plugin-rsc` bundle react-server-dom 19.3, which rejects elements created by React 19.0 (they lack `_debugStack` and `_debugTask`), so rendering failed with React 19.0 although the peer range allowed it.
+
 ## 0.1.3
 
 ### Patch Changes

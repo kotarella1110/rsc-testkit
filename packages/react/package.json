@@ -1,6 +1,6 @@
 {
   "name": "@rsc-testkit/react",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "description": "Experimental Vitest toolkit for testing React Server Components with React Testing Library. Relies on internals of Vite, Vitest and @vitejs/plugin-rsc and may break in minor releases while 0.x.",
   "keywords": [
     "react",
