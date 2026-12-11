@@ -1,5 +1,13 @@
 # @rsc-testkit/next
 
+## 0.2.1
+
+### Patch Changes
+
+- [#34](https://github.com/kotarella1110/rsc-testkit/pull/34) [`4f918c6`](https://github.com/kotarella1110/rsc-testkit/commit/4f918c604a20f6810954699595913c0e17b4eba9) Thanks [@kotarella1110](https://github.com/kotarella1110)! - Allow every Next.js 16 release from 16.3 (`next` `^16.3.0`), so that a security fix released only in a newer minor of Next.js can be installed without waiting for a release of `@rsc-testkit/next`.
+- Updated dependencies [[`88886d0`](https://github.com/kotarella1110/rsc-testkit/commit/88886d00189d433550c4dc7e94be54b1d6e7ef15)]:
+  - @rsc-testkit/react@0.2.1
+
 ## 0.2.0
 
 ### Minor Changes

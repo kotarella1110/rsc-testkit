@@ -1,5 +1,11 @@
 # @rsc-testkit/react
 
+## 0.2.1
+
+### Patch Changes
+
+- [#39](https://github.com/kotarella1110/rsc-testkit/pull/39) [`88886d0`](https://github.com/kotarella1110/rsc-testkit/commit/88886d00189d433550c4dc7e94be54b1d6e7ef15) Thanks [@kotarella1110](https://github.com/kotarella1110)! - `server.lazyBarrel` now follows a binding whose name is the string `"*"`, re-exported (`export { "*" as x } from`) or imported and exported again (`import { "*" as x } from`, then `export { x }`), instead of taking it for a namespace and leaving the import through the barrel.
+
 ## 0.2.0
 
 ### Minor Changes
