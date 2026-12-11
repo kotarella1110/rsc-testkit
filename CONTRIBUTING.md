@@ -99,7 +99,7 @@ Two workflows run on a schedule as well as by hand (`workflow_dispatch`): Upstre
 
 ## Dependencies
 
-Dependabot opens weekly pull requests for npm packages and GitHub Actions (`.github/dependabot.yml`), for versions at least seven days old. Malicious versions are usually taken down within days, and an update proposal can wait a week without blocking anyone; `minimumReleaseAge` stays at one day because it applies to every install and resolution, where a longer delay blocked resolving the pinned tools. It leaves the peer dependency ranges alone, and it does not move `next` or `@vitejs/plugin-rsc` to a new minor or major: widen those ranges by hand after `pnpm check-upstream` passes (`--next <ver>` for `next`), and move the ends of the range in the matrix of `upstream.yml` with them.
+Dependabot opens weekly pull requests for npm packages and GitHub Actions (`.github/dependabot.yml`), for versions at least seven days old. Malicious versions are usually taken down within days, and an update proposal can wait a week without blocking anyone; `minimumReleaseAge` stays at one day because it applies to every install and resolution, where a longer delay blocked resolving the pinned tools. It leaves the peer dependency ranges alone, and it does not move `next` or `@vitejs/plugin-rsc` to a new minor or major. Widen the `next` range by hand after `pnpm check-upstream --next <ver>` passes, and move the ends of the range in the matrix of `upstream.yml` with it. `@vitejs/plugin-rsc` is a dependency pinned to one version in both packages; it gets patch updates from Dependabot, and a new minor is pinned by hand after `pnpm check-upstream --set @vitejs/plugin-rsc@<ver>` passes.
 
 ## Changes and releases
 
