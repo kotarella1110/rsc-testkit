@@ -111,6 +111,32 @@ describe("server.lazyBarrel rewriting imports through barrels free of side effec
     expect((await transform(app, "page.ts", true)).visited).toEqual(["helper.js"]);
   });
 
+  it.each([
+    ["re-exported", 'export { "*" as helper } from "./helper.js";'],
+    [
+      "imported and exported again",
+      'import { "*" as h } from "./helper.js";\nexport { h as helper };',
+    ],
+  ])(
+    'follows a binding named "*" %s, rather than taking it for a namespace',
+    async (_, reexport) => {
+      const app = setup({
+        ...barrel(
+          { sideEffects: false },
+          {
+            "index.js": `${reexport}\nexport * from "./hook.js";\n`,
+            "helper.js": 'const helper = () => "helper";\nexport { helper as "*" };\n',
+            "hook.js": HOOK,
+          },
+        ),
+        "page.ts": 'import { helper } from "barrel";\nexport const value = helper();\n',
+      });
+      const { code, visited } = await transform(app, "page.ts", true);
+      expect(code).toContain('__vite_ssr_import__("/node_modules/barrel/helper.js');
+      expect(visited).toEqual(["helper.js"]);
+    },
+  );
+
   it("follows a TypeScript barrel in a linked workspace package, skipping type exports", async () => {
     const app = setup({
       "packages/kit/package.json": JSON.stringify({ name: "kit", sideEffects: false }),
@@ -374,6 +400,11 @@ const EXPORT_FORMS: ExportForm[] = [
   },
   {
     code: (index, name) => `export * as ${moduleName(name)} from "./m${index}.js";`,
+    read: (_, name) => ({ reexport: [name, "namespace"] }),
+  },
+  {
+    code: (index, name) =>
+      `import * as v${index} from "./m${index}.js";\nexport { v${index} as ${moduleName(name)} };`,
     read: (_, name) => ({ reexport: [name, "namespace"] }),
   },
   {
