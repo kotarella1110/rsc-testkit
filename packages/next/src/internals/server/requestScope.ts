@@ -1,4 +1,5 @@
 import { FS_NAME } from "../../constants.ts";
+import { parseNextDigest } from "../../nextDigest.ts";
 import { createIncrementalCache, type PreviewProps } from "./incrementalCache.ts";
 import { getInternals } from "./serverModules.ts";
 
@@ -108,8 +109,9 @@ export function createRequestScope({
       await next.executeRevalidates(workStore);
       if (threw) {
         // redirect() does not render the current page. notFound() and similar errors do, and other errors only after a revalidation
-        if (next.isRedirectError(result.error)) return false;
-        if (!next.isHTTPAccessFallbackError(result.error) && !revalidated()) return false;
+        const digest = parseNextDigest(result.error);
+        if (digest?.kind === "redirect") return false;
+        if (digest?.kind !== "http" && !revalidated()) return false;
       }
       // redirect() during the render is not inside the Action (it replaces)
       return (render) => next.actionAsyncStorage.exit(render);

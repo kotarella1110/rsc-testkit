@@ -11,6 +11,7 @@ import {
   missing,
   logAfter,
   moveAway,
+  moveAwayAfterRevalidate,
   readOnly,
   refreshPage,
   revalidate,
@@ -45,6 +46,7 @@ export async function CookiePage({
       <ActionButton label="revalidate" action={revalidate} />
       <ActionButton label="refresh" action={refreshPage} />
       <ActionButton label="redirect" action={moveAway} />
+      <ActionButton label="redirect after revalidate" action={moveAwayAfterRevalidate} />
       <ActionButton label="after" action={logAfter} />
       <ActionButton label="fail after" action={failAfter} />
       <ActionButton label="not found" action={missing} />
