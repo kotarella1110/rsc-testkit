@@ -126,16 +126,16 @@ All of them: [Troubleshooting](https://github.com/kotarella1110/rsc-testkit/blob
 
 ## Documentation
 
-| Page                                                                                                         | Contents                                                                  |
-| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| [How it works](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/how-it-works.md)                  | Processes, one `renderServer` call, why RTL works                         |
-| [Configuration](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/react/configuration.md)          | Options, `server.*`, `define`, the transform cache, externalized packages |
-| [API](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/react/api.md)                              | `renderServer`, `rerender`, `refresh`, `rsc.mock`, `RequestContext`       |
-| [Writing an adapter](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/react/adapters.md)          | The adapter API (experimental)                                            |
-| [Mocking](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/guides/mocking.md)                     | `rsc.mock`, MSW and `vi.mock`                                             |
-| [Storybook story args](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/guides/storybook-args.md) | Reusing the args of stories                                               |
-| [Troubleshooting](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/guides/troubleshooting.md)     | Server-side state, timeouts, limitations                                  |
-| [Compatibility](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/compatibility.md)                | Tested versions                                                           |
+| Page                                                                                                         | Contents                                                                               |
+| ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| [How it works](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/how-it-works.md)                  | Processes, one `renderServer` call, why RTL works                                      |
+| [Configuration](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/react/configuration.md)          | Options, `server.*`, `define`, the transform cache, externalized packages, lazy barrel |
+| [API](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/react/api.md)                              | `renderServer`, `rerender`, `refresh`, `rsc.mock`, `RequestContext`                    |
+| [Writing an adapter](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/react/adapters.md)          | The adapter API (experimental)                                                         |
+| [Mocking](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/guides/mocking.md)                     | `rsc.mock`, MSW and `vi.mock`                                                          |
+| [Storybook story args](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/guides/storybook-args.md) | Reusing the args of stories                                                            |
+| [Troubleshooting](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/guides/troubleshooting.md)     | Server-side state, timeouts, limitations                                               |
+| [Compatibility](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/compatibility.md)                | Tested versions                                                                        |
 
 ## Contributing
 

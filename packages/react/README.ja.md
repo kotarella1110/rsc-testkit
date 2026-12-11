@@ -126,16 +126,16 @@ afterAll(() => server.close());
 
 ## 文書
 
-| ページ                                                                                                       | 内容                                                                |
-| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
-| [How it works](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/how-it-works.md)                  | プロセスの配置、`renderServer` 1 回の流れ、RTL がそのまま使える理由 |
-| [Configuration](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/react/configuration.md)          | オプション、`server.*`、`define`、変換結果の保存、外部化            |
-| [API](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/react/api.md)                              | `renderServer`・`rerender`・`refresh`・`rsc.mock`・`RequestContext` |
-| [Writing an adapter](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/react/adapters.md)          | アダプタ向けの API（実験的）                                        |
-| [Mocking](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/guides/mocking.md)                     | `rsc.mock`・MSW・`vi.mock` の使い分け                               |
-| [Storybook story args](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/guides/storybook-args.md) | story の args を使い回す                                            |
-| [Troubleshooting](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/guides/troubleshooting.md)     | サーバ側の状態、時間切れ、制限                                      |
-| [Compatibility](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/compatibility.md)                | 動作を確かめた版                                                    |
+| ページ                                                                                                       | 内容                                                                  |
+| ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| [How it works](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/how-it-works.md)                  | プロセスの配置、`renderServer` 1 回の流れ、RTL がそのまま使える理由   |
+| [Configuration](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/react/configuration.md)          | オプション、`server.*`、`define`、変換結果の保存、外部化、lazy barrel |
+| [API](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/react/api.md)                              | `renderServer`・`rerender`・`refresh`・`rsc.mock`・`RequestContext`   |
+| [Writing an adapter](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/react/adapters.md)          | アダプタ向けの API（実験的）                                          |
+| [Mocking](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/guides/mocking.md)                     | `rsc.mock`・MSW・`vi.mock` の使い分け                                 |
+| [Storybook story args](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/guides/storybook-args.md) | story の args を使い回す                                              |
+| [Troubleshooting](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/guides/troubleshooting.md)     | サーバ側の状態、時間切れ、制限                                        |
+| [Compatibility](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/compatibility.md)                | 動作を確かめた版                                                      |
 
 文書は英語。
 

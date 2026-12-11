@@ -44,6 +44,8 @@ export function nextAdapter(options: NextAdapterOptions = {}): RscAdapter {
     server: {
       plugins: () => [transformNextOnServer, ...useCacheOnServer()],
       setup: modulePath("server"),
+      // Next.js skips the unused modules of barrels free of side effects; rscTestkit({ server: { lazyBarrel: false } }) still wins
+      lazyBarrel: true,
       modules: {
         ...appRouterAliases("server"),
         "next/cache": modulePath("cache"),

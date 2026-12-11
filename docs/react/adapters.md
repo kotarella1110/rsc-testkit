@@ -15,14 +15,15 @@ export function myAdapter(): RscAdapter {
 }
 ```
 
-| Field            | Description                                                                                                                                  |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`           | The adapter name. Used in error messages and in the transform cache key                                                                      |
-| `server.plugins` | A function returning plugins for the server-side Vite                                                                                        |
-| `server.setup`   | Absolute path of a module loaded on the server side. It exports a `ServerSetupModule` (`wrapRequest`, `onError`, `prepareRenderAfterAction`) |
-| `server.modules` | Replaces module specifiers on the server side (`{ "next/cache": "/abs/cache.js" }`). Values are absolute paths                               |
-| `client.plugins` | A function returning plugins for the test-side Vite                                                                                          |
-| `client.setup`   | Absolute path of a module loaded on the test side. It exports a `ClientSetupModule` (`wrapUI`, `mapError`, `checkRootProps`)                 |
+| Field               | Description                                                                                                                                  |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`              | The adapter name. Used in error messages and in the transform cache key                                                                      |
+| `server.plugins`    | A function returning plugins for the server-side Vite                                                                                        |
+| `server.setup`      | Absolute path of a module loaded on the server side. It exports a `ServerSetupModule` (`wrapRequest`, `onError`, `prepareRenderAfterAction`) |
+| `server.modules`    | Replaces module specifiers on the server side (`{ "next/cache": "/abs/cache.js" }`). Values are absolute paths                               |
+| `server.lazyBarrel` | The default of `server.lazyBarrel` of `rscTestkit`, used unless the user sets it (see [Lazy barrel](configuration.md#lazy-barrel))           |
+| `client.plugins`    | A function returning plugins for the test-side Vite                                                                                          |
+| `client.setup`      | Absolute path of a module loaded on the test side. It exports a `ClientSetupModule` (`wrapUI`, `mapError`, `checkRootProps`)                 |
 
 `server.setup`, `client.setup` and the values of `server.modules` must be absolute paths (`path.join(import.meta.dirname, ...)`); relative paths throw. A relative path would resolve against the config file, the root or the worker depending on who reads it.
 
