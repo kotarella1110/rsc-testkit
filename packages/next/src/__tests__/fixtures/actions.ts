@@ -92,6 +92,17 @@ export async function updateItems() {
   return "updated";
 }
 
+// The Action returns before updateTag runs, and the Flight response stays open until the streamed promise settles
+export async function updateItemsWhileResponding() {
+  const streamed = new Promise<string>((resolve) =>
+    setTimeout(() => {
+      updateTag("items");
+      resolve("updated");
+    }),
+  );
+  return { streamed };
+}
+
 export async function saveTheme(form: FormData) {
   (await cookies()).set("theme", form.get("theme") as string, { path: "/" });
 }

@@ -78,6 +78,12 @@ export function createRequestScope({
     stagedFallbackParams: null,
   });
   workStore.isDraftMode = requestStore.draftMode.isEnabled;
+  // From Next.js 16.5 this also applies, when the response closes, the revalidations made while the response streams
+  function executeRevalidations() {
+    return workStore.afterContext.executeRevalidations
+      ? workStore.afterContext.executeRevalidations(workStore)
+      : next.executeRevalidates(workStore);
+  }
   function revalidated() {
     const kind = workStore.pathWasRevalidated;
     return kind !== undefined && kind !== next.ActionDidNotRevalidate;
@@ -98,7 +104,7 @@ export function createRequestScope({
     async prepareRenderAfterAction(result) {
       const threw = "error" in result;
       if (!threw && !revalidated()) {
-        const pending = next.executeRevalidates(workStore);
+        const pending = executeRevalidations();
         if (pending) lifecycle.waitUntil(pending);
         return false;
       }
@@ -106,7 +112,7 @@ export function createRequestScope({
       // Let cookies() in the render see the cookies set or deleted by the Action
       next.synchronizeMutableCookies(requestStore);
       workStore.isDraftMode = requestStore.draftMode.isEnabled;
-      await next.executeRevalidates(workStore);
+      await executeRevalidations();
       if (threw) {
         // redirect() does not render the current page. notFound() and similar errors do, and other errors only after a revalidation
         const digest = parseNextDigest(result.error);
