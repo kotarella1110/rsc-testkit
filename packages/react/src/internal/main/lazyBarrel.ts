@@ -87,7 +87,7 @@ export function readExports(code: string, file: string): ModuleExports | undefin
   } catch {
     return undefined;
   }
-  const imports = new Map<string, Binding>();
+  const imports = new Map<string, Binding | "namespace">();
   const exports: ModuleExports = {
     local: new Set(),
     reexports: new Map(),
@@ -104,13 +104,16 @@ export function readExports(code: string, file: string): ModuleExports | undefin
         const source = (node.source as Node).value as string;
         for (const specifier of node.specifiers as Node[]) {
           if (isTypeOnly(specifier)) continue;
+          const local = (specifier.local as Node).name as string;
+          if (specifier.type === "ImportNamespaceSpecifier") {
+            imports.set(local, "namespace");
+            continue;
+          }
           const imported =
             specifier.type === "ImportDefaultSpecifier"
               ? "default"
-              : specifier.type === "ImportNamespaceSpecifier"
-                ? "*"
-                : keyName(specifier.imported as Node);
-          imports.set((specifier.local as Node).name as string, { source, imported });
+              : keyName(specifier.imported as Node);
+          imports.set(local, { source, imported });
         }
         break;
       }
@@ -128,7 +131,7 @@ export function readExports(code: string, file: string): ModuleExports | undefin
           const exported = keyName(specifier.exported as Node);
           const binding = source ? { source, imported: local } : imports.get(local);
           if (!binding) exports.local.add(exported);
-          else exports.reexports.set(exported, binding.imported === "*" ? "namespace" : binding);
+          else exports.reexports.set(exported, binding);
         }
         break;
       }
