@@ -21,20 +21,21 @@ updates:
     commit-message:
       prefix: chore
       include: scope
+    # A new major of next, vite or vitest would move the development version out of its peer range, which a Dependabot pull
+    # request cannot widen; check-upstream already runs their latest major twice a week. react and react-dom are not ignored,
+    # since check-upstream never runs their latest major. plugin-rsc is not ignored either: CI runs every test on its pull
+    # requests, and the changeset they need is added by hand
     ignore:
       - dependency-name: next
         update-types: [version-update:semver-major]
-      # plugin-rsc 0.x minors can break the internals the packages rely on. Moving to one is a decision about the pinned version, made by
-      # hand after check-upstream
-      - dependency-name: "@vitejs/plugin-rsc"
-        update-types: [version-update:semver-major, version-update:semver-minor]
       - dependency-name: vite
         update-types: [version-update:semver-major]
       - dependency-name: vitest
         update-types: [version-update:semver-major]
     groups:
       # Everything except the upstream packages that src/internal/unstable relies on. Those get a pull request
-      # each, so a failing CI run names the package; check-upstream already runs the latest of them twice a week
+      # each, so a failing CI run names the package. check-upstream also runs the latest of vite, vitest, plugin-rsc and
+      # next twice a week; for react and react-dom, their pull request is the only notice of a new version
       dev-dependencies:
         dependency-type: development
         update-types: [minor, patch]
@@ -49,6 +50,7 @@ updates:
         dependency-type: production
         update-types: [minor, patch]
         exclude-patterns:
+          - "@vitejs/plugin-rsc"
           - next
           - react
           - react-dom
