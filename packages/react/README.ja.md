@@ -26,7 +26,7 @@ Next.js（App Router）のアダプタは [`@rsc-testkit/next`](https://github.c
 npm install --save-dev @rsc-testkit/react @vitejs/plugin-rsc
 ```
 
-peer の依存は `vite`・`vitest`・`@vitejs/plugin-rsc`・`react`・`react-dom`・`@testing-library/react`。Node.js は `^24.0.0 || >=26.0.0`。Vitest のプラグインなので、Jest などほかのテストの実行器では使えない。
+peer の依存は `vite`・`vitest`・`@vitejs/plugin-rsc`・`react` と `react-dom`（`^19.1.0`）・`@testing-library/react`（[試した版](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/compatibility.md)、英語）。Node.js は `^24.0.0 || >=26.0.0`。Vitest のプラグインなので、Jest などほかのテストの実行器では使えない。
 
 ## 設定
 

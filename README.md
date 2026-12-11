@@ -50,10 +50,10 @@ Details: [How it works](./docs/how-it-works.md).
 
 ## Packages
 
-| Package                                                                  | Description                                                         | Documentation                        |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------- | ------------------------------------ |
-| [`@rsc-testkit/react`](https://www.npmjs.com/package/@rsc-testkit/react) | Experimental. The Vitest plugin and `renderServer`                  | [README](./packages/react/README.md) |
-| [`@rsc-testkit/next`](https://www.npmjs.com/package/@rsc-testkit/next)   | Experimental. The Next.js App Router adapter (Next.js `~16.4` only) | [README](./packages/next/README.md)  |
+| Package                                                                  | Description                                                              | Documentation                        |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------ | ------------------------------------ |
+| [`@rsc-testkit/react`](https://www.npmjs.com/package/@rsc-testkit/react) | Experimental. The Vitest plugin and `renderServer`                       | [README](./packages/react/README.md) |
+| [`@rsc-testkit/next`](https://www.npmjs.com/package/@rsc-testkit/next)   | Experimental. The Next.js App Router adapter (Next.js 16.3 to 16.5 only) | [README](./packages/next/README.md)  |
 
 Both packages are experimental (0.x): minor releases may break the API. They work with Vitest only.
 

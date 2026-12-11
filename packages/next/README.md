@@ -12,7 +12,7 @@
 <p align="center"><strong>Integration test Server Components, without a browser.</strong></p>
 
 > [!WARNING]
-> Experimental. Supports Next.js `~16.4` only, because it relies on unexported internals of Next.js. While 0.x, minor releases may break.
+> Experimental. Supports Next.js 16.3 to 16.5 only, because it relies on unexported internals of Next.js. While 0.x, minor releases may break.
 
 A Vitest adapter for [`@rsc-testkit/react`](https://github.com/kotarella1110/rsc-testkit/blob/main/packages/react/README.md) that tests Next.js App Router Server Components, Client Components and Server Actions one at a time. It runs Next's own implementation of `cookies()`, `headers()`, `next/cache`, the navigation hooks and the other APIs, rather than mocks of them.
 
@@ -24,7 +24,7 @@ Assembled pages, HTTP, the browser and the build are left to E2E tests and `next
 npm install --save-dev @rsc-testkit/react @rsc-testkit/next @vitejs/plugin-rsc
 ```
 
-Peer dependencies: `@rsc-testkit/react`, `next` (`~16.4.0`), `react` and `vitest`. Node.js `^24.0.0 || >=26.0.0`. It runs on Vitest only.
+Peer dependencies: `@rsc-testkit/react`, `next` (`>=16.3.0 <16.6.0`), `react` (`^19.1.0`) and `vitest` ([tested versions](https://github.com/kotarella1110/rsc-testkit/blob/main/docs/compatibility.md)). Node.js `^24.0.0 || >=26.0.0`. It runs on Vitest only.
 
 ## Setup
 

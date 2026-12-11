@@ -50,10 +50,10 @@ flowchart LR
 
 ## パッケージ
 
-| パッケージ                                                               | 内容                                                                | 説明                                    |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------- | --------------------------------------- |
-| [`@rsc-testkit/react`](https://www.npmjs.com/package/@rsc-testkit/react) | experimental。Vitest のプラグインと `renderServer`                  | [README](./packages/react/README.ja.md) |
-| [`@rsc-testkit/next`](https://www.npmjs.com/package/@rsc-testkit/next)   | experimental。Next.js（App Router）のアダプタ。Next は `~16.4` だけ | [README](./packages/next/README.ja.md)  |
+| パッケージ                                                               | 内容                                                                       | 説明                                    |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------- | --------------------------------------- |
+| [`@rsc-testkit/react`](https://www.npmjs.com/package/@rsc-testkit/react) | experimental。Vitest のプラグインと `renderServer`                         | [README](./packages/react/README.ja.md) |
+| [`@rsc-testkit/next`](https://www.npmjs.com/package/@rsc-testkit/next)   | experimental。Next.js（App Router）のアダプタ。Next は 16.3 から 16.5 だけ | [README](./packages/next/README.ja.md)  |
 
 どちらも experimental（0.x）で、マイナーの版で API が変わりうる。Vitest でだけ使える。
 
