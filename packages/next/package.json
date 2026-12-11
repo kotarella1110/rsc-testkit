@@ -1,7 +1,7 @@
 {
   "name": "@rsc-testkit/next",
   "version": "0.1.3",
-  "description": "Experimental Next.js App Router adapter for @rsc-testkit/react, the Vitest toolkit for testing React Server Components. Supports Next.js ~16.4 only and may break in minor releases while 0.x.",
+  "description": "Experimental Next.js App Router adapter for @rsc-testkit/react, the Vitest toolkit for testing React Server Components. Supports Next.js 16.3 to 16.5 only and may break in minor releases while 0.x.",
   "keywords": [
     "next",
     "nextjs",
@@ -75,8 +75,8 @@
   "peerDependencies": {
     "@rsc-testkit/react": "workspace:^",
     "@vitejs/plugin-rsc": "~0.5.36",
-    "next": "~16.4.0",
-    "react": "^19.0.0",
+    "next": ">=16.3.0 <16.6.0",
+    "react": "^19.1.0",
     "vite": "^8.0.0",
     "vitest": "^5.0.4"
   },
