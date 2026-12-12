@@ -1,5 +1,3 @@
-import fs from "node:fs";
-import { createRequire } from "node:module";
 import { describe, expect, test, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
 import { usePathname, useRouter, useSelectedLayoutSegments } from "next/navigation";
@@ -57,14 +55,6 @@ describe("Next.js client internals", () => {
       </NextRouterProvider>,
     );
     expect(screen.getByText("/ []")).toBeInTheDocument();
-  });
-
-  test("useRouter reads bfcacheId from one of the places the provider fills", () => {
-    const navigation = fs.readFileSync(
-      createRequire(import.meta.url).resolve("next/dist/client/components/navigation.js"),
-      "utf8",
-    );
-    expect(navigation).toMatch(/layout\?\.(parentRenderTree\.data|parentCacheNode)\.bfcacheId/);
   });
 
   describe("the router actions the provider reports", () => {

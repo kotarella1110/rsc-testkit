@@ -11,6 +11,7 @@ export function appRouterAliases(side: "client" | "server"): Record<string, stri
       "next/link": require.resolve("next/dist/client/app-dir/link"),
       "next/form": require.resolve("next/dist/client/app-dir/form"),
       "next/dynamic": require.resolve("next/dist/shared/lib/app-dynamic"),
+      "next/head": require.resolve("next/dist/client/components/noop-head"),
     };
   return {
     "next/link": require.resolve("next/dist/esm/client/app-dir/link.react-server.js"),
@@ -20,6 +21,7 @@ export function appRouterAliases(side: "client" | "server"): Record<string, stri
     "next/dynamic": require.resolve("next/dist/shared/lib/app-dynamic"),
     "next/navigation": require.resolve("next/dist/client/components/navigation.react-server"),
     "next/error": require.resolve("next/dist/api/error.react-server"),
+    "next/head": require.resolve("next/dist/client/components/noop-head"),
   };
 }
 
