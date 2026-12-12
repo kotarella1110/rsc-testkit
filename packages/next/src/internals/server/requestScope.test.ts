@@ -1,5 +1,6 @@
 import { createRequire } from "node:module";
 import { describe, expect, test } from "vitest";
+import { nextIsAtLeast } from "../../__tests__/nextVersion.ts";
 import { createRequestScope } from "./requestScope.ts";
 
 const require = createRequire(import.meta.url);
@@ -12,13 +13,14 @@ const { actionAsyncStorage } =
 function scope(phase: "render" | "action", cookie = "") {
   const setCookies: string[][] = [];
   const closers: (() => void)[] = [];
+  const pending: Promise<unknown>[] = [];
   const created = createRequestScope({
     phase,
     url: { pathname: "/", search: "" },
     headers: new Headers(cookie ? { cookie, "user-agent": "vitest" } : {}),
     onUpdateCookies: (values) => setCookies.push(values),
     lifecycle: {
-      waitUntil: () => {},
+      waitUntil: (promise) => void pending.push(promise),
       onClose: (callback) => closers.push(callback),
       onAfterTaskError: () => {},
     },
@@ -32,7 +34,19 @@ function scope(phase: "render" | "action", cookie = "") {
       },
     },
   });
-  return { ...created, setCookies };
+  async function close() {
+    for (const closer of closers.splice(0)) closer();
+    await Promise.all(pending);
+  }
+  return { ...created, setCookies, close };
+}
+
+function tagsManifest() {
+  return (
+    require("next/dist/server/lib/incremental-cache/tags-manifest.external") as {
+      tagsManifest: Map<string, unknown>;
+    }
+  ).tagsManifest;
 }
 
 // Fails when an upgrade of Next.js changes the internals the adapter relies on
@@ -87,10 +101,21 @@ describe("Next.js internals", () => {
       updateTag("watched-after-action");
       await request.prepareRenderAfterAction({});
     });
-    const { tagsManifest } =
-      require("next/dist/server/lib/incremental-cache/tags-manifest.external") as {
-        tagsManifest: Map<string, unknown>;
-      };
-    expect(tagsManifest.has("watched-after-action")).toBe(true);
+    expect(tagsManifest().has("watched-after-action")).toBe(true);
   });
+
+  test.runIf(nextIsAtLeast("16.5.0"))(
+    "passes updateTag called after deciding not to render to IncrementalCache when the response closes",
+    async () => {
+      const request = scope("action");
+      const { updateTag } = require("next/cache") as typeof import("next/cache");
+      await request.run(async () => {
+        expect(await request.prepareRenderAfterAction({})).toBe(false);
+        updateTag("watched-on-close");
+      });
+      expect(tagsManifest().has("watched-on-close")).toBe(false);
+      await request.close();
+      expect(tagsManifest().has("watched-on-close")).toBe(true);
+    },
+  );
 });

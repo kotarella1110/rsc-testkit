@@ -2,6 +2,8 @@ import { expect, test } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderServer } from "@rsc-testkit/react";
+import { getLastNextAction } from "@rsc-testkit/next";
+import { nextIsAtLeast } from "./__tests__/nextVersion.ts";
 import { CachePage } from "./__tests__/fixtures/CachePage.tsx" with { env: "react-server" };
 
 function shownItems() {
@@ -32,6 +34,20 @@ test("updateTag in an Action drops unstable_cache results and the re-render in t
   await click("update");
   await waitFor(() => expect(shownItems()).not.toBe(before));
 });
+
+test.runIf(nextIsAtLeast("16.5.0"))(
+  "updateTag after an Action returns, while its response streams, drops unstable_cache results when the response closes, as Next.js does",
+  async () => {
+    const view = await renderServer(<CachePage />);
+    const before = shownItems();
+    await new Promise((resolve) => setTimeout(resolve, 2));
+    expect(await click("update while responding")).toHaveTextContent("updated");
+    expect(getLastNextAction()?.rerendered).toBe(false);
+    await getLastNextAction()?.after;
+    await view.refresh();
+    expect(shownItems()).not.toBe(before);
+  },
+);
 
 test('does not reuse results of the tag in the re-render after revalidateTag(tag, "max") in an Action, as Next.js does', async () => {
   await renderServer(<CachePage />);

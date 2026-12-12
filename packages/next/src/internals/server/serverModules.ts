@@ -19,7 +19,12 @@ type Internals = {
   getDraftModeProviderForCacheScope: (workStore: object, workUnitStore: object) => unknown;
 };
 
-type WorkStore = { pathWasRevalidated?: number; isDraftMode?: boolean };
+type WorkStore = {
+  pathWasRevalidated?: number;
+  isDraftMode?: boolean;
+  // Next.js 16.5 and later
+  afterContext: { executeRevalidations?: (workStore: WorkStore) => Promise<void> | false };
+};
 type RequestStore = {
   phase: "render" | "action";
   draftMode: { isEnabled: boolean };
