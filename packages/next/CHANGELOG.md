@@ -1,5 +1,25 @@
 # @rsc-testkit/next
 
+## 0.2.2
+
+### Patch Changes
+
+- [#42](https://github.com/kotarella1110/rsc-testkit/pull/42) [`19df90a`](https://github.com/kotarella1110/rsc-testkit/commit/19df90a3221572b2684741c40bc7a38044212faf) Thanks [@kotarella1110](https://github.com/kotarella1110)! - Read the digests of `redirect()`, `notFound()`, `forbidden()` and `unauthorized()` with one parser on the server and the test side, following the checks of Next.js. A digest that Next.js does not accept, such as `NEXT_HTTP_ERROR_FALLBACK;500`, is no longer turned into a `NextHttpError` or `NextRedirectError`; errors thrown by Next.js behave as before.
+
+- [#48](https://github.com/kotarella1110/rsc-testkit/pull/48) [`f205bcc`](https://github.com/kotarella1110/rsc-testkit/commit/f205bccbe42642a6abbce3efc5d0d1f61ce025b2) Thanks [@kotarella1110](https://github.com/kotarella1110)! - Replace `next/head` with the App Router entry of Next.js, which renders nothing. A Server Component that renders `<Head>` from `next/head` no longer fails with "Only plain objects, and a few built-ins, can be passed to Client Components", and behaves as in the App Router.
+
+- [#44](https://github.com/kotarella1110/rsc-testkit/pull/44) [`66cbf26`](https://github.com/kotarella1110/rsc-testkit/commit/66cbf26e00b427190620ea9bcb2d1f9b84e43bc8) Thanks [@kotarella1110](https://github.com/kotarella1110)! - Put `AsyncLocalStorage` on `globalThis` without loading `next/dist/server/node-environment-baseline`. Nothing changes for users.
+
+- [#40](https://github.com/kotarella1110/rsc-testkit/pull/40) [`6f5b0d3`](https://github.com/kotarella1110/rsc-testkit/commit/6f5b0d34d3680b02ef2d5e834295dfa4499a8800) Thanks [@kotarella1110](https://github.com/kotarella1110)! - Move the code that relies on internals of Next.js into one directory of its own. Nothing changes for users.
+
+- [#43](https://github.com/kotarella1110/rsc-testkit/pull/43) [`61b2b14`](https://github.com/kotarella1110/rsc-testkit/commit/61b2b14825accc2ea44ce38c6bbbd73e099b13e0) Thanks [@kotarella1110](https://github.com/kotarella1110)! - The published type declarations no longer import from `next/dist`, so type checks with `skipLibCheck: false` do not depend on where Next.js keeps its files. `ResponseCookie` is now taken from `next/server` and stays the same type.
+
+- [#50](https://github.com/kotarella1110/rsc-testkit/pull/50) [`3b63a0c`](https://github.com/kotarella1110/rsc-testkit/commit/3b63a0c7f16a3f315ae8fe8e92a8bab9872331e9) Thanks [@kotarella1110](https://github.com/kotarella1110)! - On Next.js 16.5 and later, `revalidateTag()`, `revalidatePath()` and `updateTag()` that an Action calls after it returns, while its response is still streaming, now invalidate the cache when the response closes, as Next.js does. Await `after` of the Action's request record before rendering again to see the new data. Before this fix, such calls were recorded in `revalidatedTags` and `revalidatedPaths` but the cache kept the old entries.
+
+- [#41](https://github.com/kotarella1110/rsc-testkit/pull/41) [`b2f78f7`](https://github.com/kotarella1110/rsc-testkit/commit/b2f78f7528c0e2c7be3a7bffaf420f9c3d0841cf) Thanks [@kotarella1110](https://github.com/kotarella1110)! - Read the actions of the Next.js router only inside the internals directory. Nothing changes for users.
+- Updated dependencies []:
+  - @rsc-testkit/react@0.2.2
+
 ## 0.2.1
 
 ### Patch Changes
