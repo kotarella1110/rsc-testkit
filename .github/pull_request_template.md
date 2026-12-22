@@ -5,6 +5,6 @@
 ## Checklist
 
 - [ ] `vp check`, `pnpm build` and `pnpm test` pass locally
-- [ ] Added a changeset with `pnpm changeset` (skip for refactors, tests, docs and CI-only changes)
+- [ ] Added a changeset with `pnpm changeset` if a published file of a package changed (`pnpm changeset --empty` when users cannot notice it)
 - [ ] Updated `README.md` and `README.ja.md` if behavior or usage changed
 - [ ] Added or updated a test in `examples/` if a user-facing capability or limitation changed
