@@ -28,7 +28,7 @@ pnpm check-upstream --latest
 
 - Do not import `vite-plus` from the source of the packages. Do not run `vp migrate` or `vp create` in this repository
 - Write code, comments, test names, commit messages and error messages in English. Comments only say why the code takes its approach
-- Use Conventional Commits. Add a changeset (`pnpm changeset`) for changes users can notice
+- Use Conventional Commits. Add a changeset (`pnpm changeset`) when a published file of a package changes, an empty one (`pnpm changeset --empty`) if users cannot notice the change ([Changes and releases](./CONTRIBUTING.md#changes-and-releases))
 - When you change a `README.md`, change its `README.ja.md` in the same commit ([READMEs](./CONTRIBUTING.md#readmes))
 - Put tests next to the source file. The file name picks the Vitest project ([Layout](./CONTRIBUTING.md#layout))
 - Code that relies on internals of Vite, Vitest, `@vitejs/plugin-rsc` or Next.js goes in `packages/react/src/internal/unstable` or `packages/next/src/internals`, with a test that fails when the internal changes

@@ -8,5 +8,17 @@
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
   "privatePackages": { "version": false, "tag": false },
-  "ignore": []
+  "ignore": [],
+  "changedFilePatterns": [
+    "src/**",
+    "!src/**/*.test.{ts,tsx}",
+    "!src/**/__tests__/**",
+    "!src/**/__fixtures__/**",
+    "package.json",
+    "README.md",
+    "README.ja.md",
+    "LICENSE",
+    "tsdown.config.ts",
+    "tsconfig.build.json"
+  ]
 }
