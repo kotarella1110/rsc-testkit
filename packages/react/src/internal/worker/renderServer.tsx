@@ -215,10 +215,17 @@ async function renderServerUntilAbandoned(
     return payload;
   }
 
+  // An error boundary of the adapter between the root and Root can remount Root, which must then show the last payload
+  // rather than the first
+  let latest!: Promise<Payload> | Payload;
   let setPayload: ((payload: Payload) => void) | undefined;
+  function showLatest(payload: Payload) {
+    latest = payload;
+    setPayload?.(payload);
+  }
   async function show(payload: Payload) {
     stopIfAbandoned();
-    await act(async () => startTransition(() => setPayload?.(payload)));
+    await act(async () => startTransition(() => showLatest(payload)));
   }
   async function refresh() {
     await show(await requestFlight(false));
@@ -248,11 +255,11 @@ async function renderServerUntilAbandoned(
     }),
   );
 
-  const initial: Promise<Payload> | Payload = await requestFlight(!!streaming);
+  latest = await requestFlight(!!streaming);
   stopIfAbandoned();
 
   function Root() {
-    const [payload, set] = useState<Promise<Payload> | Payload>(initial);
+    const [payload, set] = useState(() => latest);
     setPayload = set;
     return (payload instanceof Promise ? use(payload) : payload).root;
   }
@@ -291,7 +298,7 @@ async function renderServerUntilAbandoned(
         const payload = await requestFlight(false);
         await act(async () => {
           result.rerender(tree());
-          startTransition(() => setPayload?.(payload));
+          startTransition(() => showLatest(payload));
         });
       }
       throwIfCaught();

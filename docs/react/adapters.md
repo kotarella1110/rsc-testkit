@@ -40,6 +40,7 @@ export function myAdapter(): RscAdapter {
 - `call` (type `RscCall`) is `{ phase, renderKey }`, created for each render and Server Action call. `phase` (type `RscPhase`) is `"render"` or `"action"`. `renderKey` is the same object for one `renderServer` call (including `rerender`, `refresh` and the Server Actions in it). The server side and the test side share a process, so `call` and `renderKey` can key a `WeakMap` to pass what happened in a Server Action to the test side
 - `prepareRenderAfterAction` is called inside the `wrapRequest` that wrapped the Server Action, with the same `call`. `result` (type `ActionResult`) is `{ returnValue }` or `{ error }`. The wrapping function has the type `RenderAfterAction`
 - `refresh` in the third argument of `wrapUI` (type `RenderControls`) is for operations that render again on the server, like a router refresh
+- An error boundary in `wrapUI` that catches an error and renders its children again mounts the tree again with what was last shown (after `refresh`, `rerender` or a Server Action), not with the first render
 
 Load order:
 
