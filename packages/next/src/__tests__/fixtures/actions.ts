@@ -36,6 +36,10 @@ export async function moveAway(): Promise<string> {
   redirect("/moved");
 }
 
+export async function moveAwayOnSubmit(): Promise<void> {
+  redirect("/moved");
+}
+
 export async function moveAwayAfterRevalidate(): Promise<string> {
   revalidatePath("/items");
   redirect("/moved");
@@ -79,6 +83,10 @@ export async function missing(): Promise<string> {
 }
 
 export async function fail(): Promise<string> {
+  throw new Error("action failed");
+}
+
+export async function failOnSubmit(): Promise<void> {
   throw new Error("action failed");
 }
 

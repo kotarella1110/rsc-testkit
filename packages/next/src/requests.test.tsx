@@ -11,6 +11,9 @@ import {
 import { afterLog } from "./__tests__/fixtures/afterLog.ts";
 import { nextIsAtLeast } from "./__tests__/nextVersion.ts";
 import { CookiePage } from "./__tests__/fixtures/CookiePage.tsx" with { env: "react-server" };
+import { FormActionPage } from "./__tests__/fixtures/FormActionPage.tsx" with {
+  env: "react-server",
+};
 
 afterEach(() => {
   afterLog.length = 0;
@@ -157,6 +160,34 @@ describe("redirect", () => {
     expect(await click("redirect")).toHaveTextContent("NextRedirectError 307 push handled");
     expect(getNextNavigations()).toEqual([{ type: "push", url: "/moved", scroll: true }]);
     expect(rendersShown()).toBe(before);
+  });
+
+  test("redirect() in a form action keeps the page and remounts it, as Next's RedirectBoundary does", async () => {
+    await renderServer(<FormActionPage outcome="redirect" />);
+    const input = screen.getByRole("textbox", { name: "text" });
+    await userEvent.clear(input);
+    await userEvent.type(input, "typed");
+    await userEvent.click(screen.getByRole("button", { name: "Send" }));
+    await waitFor(() => expect(screen.getByRole("textbox", { name: "text" })).toHaveValue("hello"));
+    expect(getNextNavigations()).toEqual([{ type: "push", url: "/moved", scroll: true }]);
+  });
+
+  test("the page remounted after redirect() in a form action shows the last render", async () => {
+    await renderServer(<FormActionPage outcome="redirect" />);
+    const before = rendersShown();
+    await click("refresh");
+    await waitFor(() => expect(rendersShown()).toBe(before + 1));
+    await userEvent.type(screen.getByRole("textbox", { name: "text" }), "!");
+    await userEvent.click(screen.getByRole("button", { name: "Send" }));
+    await waitFor(() => expect(screen.getByRole("textbox", { name: "text" })).toHaveValue("hello"));
+    expect(rendersShown()).toBe(before + 1);
+  });
+
+  test("an error other than a redirect in a form action still fails the render", async () => {
+    const view = await renderServer(<FormActionPage outcome="fail" />);
+    await userEvent.click(screen.getByRole("button", { name: "Send" }));
+    await waitFor(() => expect(screen.queryByRole("main")).not.toBeInTheDocument());
+    await expect(view.refresh()).rejects.toThrow("action failed");
   });
 
   test("redirect() in an Action does not re-render even after revalidatePath, as in Next.js", async () => {

@@ -1,6 +1,6 @@
 import { afterEach, expect, inject } from "vitest";
 import type { RscPhase, RenderControls } from "@rsc-testkit/react/adapter";
-import { createElement, type ReactNode } from "react";
+import { Component, createElement, type PropsWithChildren, type ReactNode } from "react";
 import { installNextClientResolution } from "./internals/client/resolution.ts";
 import { NextRouterProvider, type RouterEvent } from "./internals/client/router.ts";
 import {
@@ -59,6 +59,20 @@ function syncLocation(route: ReturnType<typeof parseRoute>) {
   );
 }
 
+// React passes the rejection of a form action to the nearest error boundary. For a redirect that Next's router already
+// handled, Next's RedirectBoundary only mounts its subtree again; this does the same for the whole rendered tree. Next's
+// RedirectBoundary itself is not used because it also turns a redirect() thrown during render into a navigation, where
+// renderServer must reject with the redirect
+class HandledRedirectBoundary extends Component<PropsWithChildren> {
+  static getDerivedStateFromError(error: unknown) {
+    if (isError<NextRedirectError>(error, "NextRedirectError") && error.handled) return {};
+    throw error;
+  }
+  render() {
+    return this.props.children;
+  }
+}
+
 export function wrapUI(ui: ReactNode, requestContext: unknown, controls: RenderControls) {
   const request = requestContext as RouteRequest;
   const route = parseRoute(request ?? {});
@@ -70,7 +84,7 @@ export function wrapUI(ui: ReactNode, requestContext: unknown, controls: RenderC
       onRouterEvent: (event: RouterEvent) => handleRouterEvent(event, controls),
       images: getNextConfig().images,
     },
-    ui,
+    createElement(HandledRedirectBoundary, null, ui),
   );
 }
 
