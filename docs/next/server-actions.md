@@ -6,7 +6,7 @@
 - After an Action, as in Next's action handler, the request moves to the render phase, cookies are aligned and revalidations are passed to IncrementalCache before the page renders outside the Action within the same request. Deleted cookies show an empty value in that render
 - The page renders after an Action when Next.js decides to re-render (`revalidatePath`, `revalidateTag`, `updateTag`, `refresh`, cookie changes), when the Action ends with `notFound()` and similar, or when it throws after revalidating. It does not render after `redirect()`
 - Set-Cookie from an Action applies to the cookies of the following renders and Actions of the same `renderServer` (expired cookies are removed, as in a browser). It does not carry over to another `renderServer`
-- `redirect()` in an Action rejects the Action call with a `NextRedirectError` marked `handled`, as Next's router does, and records the navigation in `getNextNavigations()`
+- `redirect()` in an Action rejects the Action call with a `NextRedirectError` marked `handled`, as Next's router does, and records the navigation in `getNextNavigations()`. When React passes that rejection to an error boundary (`<form action>`, `formAction`, `useActionState`, or an Action awaited without catching in `startTransition` of `useTransition`), the rendered tree stays on screen and is mounted again, so client state under it (`useState`, uncontrolled inputs) resets, as Next's `RedirectBoundary` does for its segment
 - The update showing the Action result and the update with the re-rendered page are not guaranteed to land in the same render. Wait for the re-rendered page with `findBy*` or `waitFor`
 
 ```tsx
