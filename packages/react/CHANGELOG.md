@@ -1,5 +1,11 @@
 # @rsc-testkit/react
 
+## 0.2.3
+
+### Patch Changes
+
+- [#56](https://github.com/kotarella1110/rsc-testkit/pull/56) [`ae0277e`](https://github.com/kotarella1110/rsc-testkit/commit/ae0277ef50db5d78e6133e6a8d4ce572943792dd) Thanks [@kotarella1110](https://github.com/kotarella1110)! - When an error boundary that an adapter adds in `wrapUI` mounts the rendered tree again, show what was last rendered (after `refresh`, `rerender` or a Server Action) instead of the first render.
+
 ## 0.2.2
 
 No changes in this release.
