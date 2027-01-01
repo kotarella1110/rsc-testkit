@@ -81,6 +81,9 @@ catalogs:
     typescript:
       specifier: ^7.0.2
       version: 7.1.2
+    vite:
+      specifier: ^8.3.5
+      version: 8.4.5
     vite-plus:
       specifier: 1.12.0
       version: 1.12.0
@@ -2606,8 +2609,8 @@ packages:
     resolution: {integrity: sha512-42AtmgqjV+X1VpdOfyTGOYRi0/zsoLqtXQckTmqTeybT+BDIbM/Guxo7x3pE2vtpr1ok6xRqM9OpBe+Jyoqyww==}
     engines: {node: '>=18'}
 
-  ws@8.23.1:
-    resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
+  ws@8.23.4:
+    resolution: {integrity: sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -3473,7 +3476,7 @@ snapshots:
       sirv: 3.0.2
       tinyrainbow: 3.2.1
       vitest: 5.1.2(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2(vitest@5.1.2))(@voidzero-dev/vite-plus-core@8.4.5000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.12)(publint@0.3.25)(typescript@7.1.2)(yaml@2.9.1))(jsdom@31.3.0)(msw@3.0.13(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.12)(publint@0.3.25)(typescript@7.1.2)(yaml@2.9.1))(typescript@7.1.2))
-      ws: 8.23.1
+      ws: 8.23.4
     transitivePeerDependencies:
       - bufferutil
       - msw
@@ -3491,7 +3494,7 @@ snapshots:
       sirv: 3.0.2
       tinyrainbow: 3.2.1
       vitest: 5.1.2(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(msw@3.0.13(@types/node@26.6.12)(typescript@7.1.2)(vite@8.4.5(@types/node@26.6.12)(yaml@2.9.1)))(vite@8.4.5(@types/node@26.6.12)(yaml@2.9.1))
-      ws: 8.23.1
+      ws: 8.23.4
     transitivePeerDependencies:
       - bufferutil
       - msw
@@ -4499,7 +4502,7 @@ snapshots:
       string-width: 7.2.0
       strip-ansi: 7.2.0
 
-  ws@8.23.1: {}
+  ws@8.23.4: {}
 
   xml-name-validator@5.0.0: {}
 
